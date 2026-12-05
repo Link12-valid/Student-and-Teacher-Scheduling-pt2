@@ -1,29 +1,626 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab Timetable</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScheduleSync — SMK Timetable (Sesi Pagi & Petang)</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<main>
-  <form id="f" autocomplete="off">
-    <label>Lab <select id="lab"></select></label>
-    <label>Day <select id="day"></select></label>
-    <label>Start period <select id="start"></select></label>
-    <label>Periods <select id="len"></select></label>
-    <label>Teacher <input id="teacher" required maxlength="40" placeholder="e.g. MS. TAN"></label>
-    <label>Class <input id="cls" required maxlength="30" placeholder="e.g. 4 BESTARI"></label>
-    <button class="add" type="submit">Add session</button>
-  </form>
-  <div class="msg" id="msg" role="status" aria-live="polite"></div>
 
-  <nav class="tabs" id="tabs" aria-label="Lab"></nav>
-  <h1 id="title"></h1>
-  <div class="sheet"><div class="grid" id="grid"></div></div>
-  <div class="foot"><span id="gen"></span><span>Click an empty period to book it. Drag a session to reschedule it.</span></div>
-</main>
-<script src="script.js"></script>
+  <header>
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <div class="brand">ScheduleSync</div>
+      <div class="session-tabs" role="tablist" aria-label="School Session">
+        <button type="button" class="session-tab active" data-session="pagi">Sesi Pagi</button>
+        <button type="button" class="session-tab" data-session="petang">Sesi Petang</button>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <select id="classFilter" aria-label="Select Class or Form" style="padding:0.55rem 0.8rem;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:500;">
+        <option value="ALL">All Classes / Forms</option>
+      </select>
+      <select id="lecturerFilter" aria-label="Select Lecturer" style="padding:0.55rem 0.8rem;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:500;">
+        <option value="ALL">All Lecturers</option>
+      </select>
+      <button type="button" class="btn-secondary" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="btn-primary" onclick="toggleModal(true)">+ Add Slot</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="timetable" id="timetableGrid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2>Add Timetable Entry</h2>
+      <form id="scheduleForm">
+        <div class="form-group">
+          <label for="eventTitle">Subject / Code</label>
+          <input type="text" id="eventTitle" placeholder="e.g., Matematik (MT)" required />
+        </div>
+        <div class="form-group">
+          <label for="eventForm">Form / Tingkatan</label>
+          <input type="text" id="eventForm" list="formSuggestions" placeholder="e.g., Tingkatan 1" required />
+          <datalist id="formSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="eventClass">Class Name</label>
+          <input type="text" id="eventClass" list="classSuggestions" placeholder="e.g., Alpha" required />
+          <datalist id="classSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="eventLecturer">Teacher / Lecturer</label>
+          <input type="text" id="eventLecturer" list="lecturerSuggestions" placeholder="e.g., Cikgu Aina" required />
+          <datalist id="lecturerSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="eventRoom">Class / Lab (Bilik Khas)</label>
+          <input type="text" id="eventRoom" placeholder="e.g., Makmal Sains 2 or Kelas" required />
+        </div>
+        <div class="form-group">
+          <label for="eventMeta">Notes (Optional)</label>
+          <input type="text" id="eventMeta" placeholder="e.g., Masa Berganda / Amali" />
+        </div>
+        <div class="form-group">
+          <label for="eventDay">Day</label>
+          <select id="eventDay">
+            <option value="Mon">Isnin (Mon)</option>
+            <option value="Tue">Selasa (Tue)</option>
+            <option value="Wed">Rabu (Wed)</option>
+            <option value="Thu">Khamis (Thu)</option>
+            <option value="Fri">Jumaat (Fri)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="eventTime">Time Slot / Masa</label>
+          <select id="eventTime"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="toggleModal(false)">Cancel</button>
+          <button type="submit" class="btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'schedulesync_smk_v1';
+    const days = [
+      { key: 'Mon', label: 'Isnin' },
+      { key: 'Tue', label: 'Selasa' },
+      { key: 'Wed', label: 'Rabu' },
+      { key: 'Thu', label: 'Khamis' },
+      { key: 'Fri', label: 'Jumaat' }
+    ];
+
+    const sessionSchedules = {
+      pagi: {
+        label: 'Sesi Pagi',
+        slots: [
+          { id: 'P1', label: '07:20 - 08:00' },
+          { id: 'P2', label: '08:00 - 08:40' },
+          { id: 'P3', label: '08:40 - 09:20' },
+          { id: 'P4', label: '09:20 - 10:00' },
+          { id: 'REHAT_PAGI', label: '10:00 - 10:30', isBreak: true, breakText: 'REHAT (SESI PAGI)' },
+          { id: 'P5', label: '10:30 - 11:10' },
+          { id: 'P6', label: '11:10 - 11:50' },
+          { id: 'P7', label: '11:50 - 12:30' },
+          { id: 'P8', label: '12:30 - 13:10' },
+          { id: 'P9', label: '13:10 - 13:50' }
+        ]
+      },
+      petang: {
+        label: 'Sesi Petang',
+        slots: [
+          { id: 'T1', label: '12:50 - 13:30' },
+          { id: 'T2', label: '13:30 - 14:10' },
+          { id: 'T3', label: '14:10 - 14:50' },
+          { id: 'T4', label: '14:50 - 15:30' },
+          { id: 'REHAT_PETANG', label: '15:30 - 16:00', isBreak: true, breakText: 'REHAT (SESI PETANG)' },
+          { id: 'T5', label: '16:00 - 16:40' },
+          { id: 'T6', label: '16:40 - 17:20' },
+          { id: 'T7', label: '17:20 - 18:00' },
+          { id: 'T8', label: '18:00 - 18:30' }
+        ]
+      }
+    };
+
+    const grid = document.getElementById('timetableGrid');
+    const classFilter = document.getElementById('classFilter');
+    const lecturerFilter = document.getElementById('lecturerFilter');
+    const formSuggestions = document.getElementById('formSuggestions');
+    const classSuggestions = document.getElementById('classSuggestions');
+    const lecturerSuggestions = document.getElementById('lecturerSuggestions');
+    const eventTimeSelect = document.getElementById('eventTime');
+    const scheduleForm = document.getElementById('scheduleForm');
+    const modalHeading = document.querySelector('#modalBackdrop .modal h2');
+    const submitBtn = scheduleForm.querySelector('button[type="submit"]');
+    const sessionTabButtons = document.querySelectorAll('.session-tab');
+
+    const lecturerPalette = [
+      { bg: '#f1edfa', border: '#7b00ff', tag: '#6500d4' },
+      { bg: '#e6f7f4', border: '#0d9488', tag: '#0f766e' },
+      { bg: '#fff1f2', border: '#e11d48', tag: '#be123c' },
+      { bg: '#eff6ff', border: '#2563eb', tag: '#1d4ed8' },
+      { bg: '#fefce8', border: '#ca8a04', tag: '#a16207' },
+      { bg: '#fdf4ff', border: '#c026d3', tag: '#a21caf' }
+    ];
+
+    const defaultEvents = [
+      { id: '1', session: 'pagi', day: 'Mon', time: 'P1', title: 'Perhimpunan Rasmi', form: 'Tingkatan 4', className: 'Alpha', lecturer: 'Semua Guru', room: 'Dataran Perhimpunan', meta: 'Wajib' },
+      { id: '2', session: 'pagi', day: 'Mon', time: 'P2', title: 'Matematik Tambahan (MT)', form: 'Tingkatan 4', className: 'Alpha', lecturer: 'Cikgu Aina', room: 'Kelas 4 Alpha', meta: 'Masa 2' },
+      { id: '3', session: 'pagi', day: 'Wed', time: 'P5', title: 'Kimia (KIM)', form: 'Tingkatan 5', className: 'Beta', lecturer: 'Cikgu Hafiz', room: 'Makmal Kimia 1', meta: 'Amali' },
+      { id: '4', session: 'petang', day: 'Mon', time: 'T1', title: 'Bahasa Melayu (BM)', form: 'Tingkatan 1', className: 'Alpha', lecturer: 'Puan Salmah', room: 'Kelas 1 Alpha', meta: '' },
+      { id: '5', session: 'petang', day: 'Wed', time: 'T3', title: 'Asas Sains Komputer (ASK)', form: 'Tingkatan 2', className: 'Beta', lecturer: 'Cikgu Hafiz', room: 'Makmal Komputer 2', meta: 'Amali' },
+      { id: '6', session: 'petang', day: 'Fri', time: 'T5', title: 'Sains (SN)', form: 'Tingkatan 1', className: 'Alpha', lecturer: 'Cikgu Aina', room: 'Makmal Sains 1', meta: '' }
+    ];
+
+    let activeSession = 'pagi';
+    let events = loadEvents();
+    let draggedEventId = null;
+    let editingEventId = null;
+
+    function getLecturerTheme(lecturerName) {
+      const clean = (lecturerName || '').trim().toLowerCase();
+      if (!clean) return lecturerPalette[0];
+
+      let hash = 0;
+      for (let i = 0; i < clean.length; i += 1) {
+        hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+      }
+      return lecturerPalette[hash % lecturerPalette.length];
+    }
+
+    function formatClassLabel(form, className) {
+      const f = (form || '').trim();
+      const c = (className || '').trim();
+      if (f && c) return `${f} - ${c}`;
+      return f || c || 'Unassigned Class';
+    }
+
+    function normalizeKey(value) {
+      return (value || '').trim().toLowerCase().replace(/[\s-]+/g, '');
+    }
+
+    function loadEvents() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultEvents));
+        return [...defaultEvents];
+      }
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return [...defaultEvents];
+      }
+    }
+
+    function saveEvents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    }
+
+    function populateDatalist(datalistEl, values) {
+      datalistEl.innerHTML = '';
+      values.forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        datalistEl.appendChild(opt);
+      });
+    }
+
+    function refreshTimeOptions() {
+      const slots = sessionSchedules[activeSession].slots.filter(s => !s.isBreak);
+      eventTimeSelect.innerHTML = '';
+      slots.forEach((slot, idx) => {
+        const opt = document.createElement('option');
+        opt.value = slot.id;
+        opt.textContent = `Masa ${idx + 1} (${slot.label})`;
+        eventTimeSelect.appendChild(opt);
+      });
+    }
+
+    function refreshFilterOptions() {
+      const sessionEvents = events.filter(ev => ev.session === activeSession);
+      const prevClass = classFilter.value;
+      const prevLecturer = lecturerFilter.value;
+
+      const classLabels = [...new Set(
+        sessionEvents.map(ev => formatClassLabel(ev.form, ev.className)).filter(Boolean)
+      )].sort();
+
+      const forms = [...new Set(sessionEvents.map(ev => (ev.form || '').trim()).filter(Boolean))].sort();
+      const classNames = [...new Set(sessionEvents.map(ev => (ev.className || '').trim()).filter(Boolean))].sort();
+      const lecturers = [...new Set(sessionEvents.map(ev => (ev.lecturer || '').trim()).filter(Boolean))].sort();
+
+      classFilter.innerHTML = '<option value="ALL">All Classes / Forms</option>';
+      classLabels.forEach(label => {
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = label;
+        classFilter.appendChild(opt);
+      });
+      classFilter.value = (prevClass === 'ALL' || classLabels.includes(prevClass)) ? prevClass : 'ALL';
+
+      lecturerFilter.innerHTML = '<option value="ALL">All Teachers</option>';
+      lecturers.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        lecturerFilter.appendChild(opt);
+      });
+      lecturerFilter.value = (prevLecturer === 'ALL' || lecturers.includes(prevLecturer)) ? prevLecturer : 'ALL';
+
+      populateDatalist(formSuggestions, forms);
+      populateDatalist(classSuggestions, classNames);
+      populateDatalist(lecturerSuggestions, lecturers);
+    }
+
+    function findSlotConflict({ session, day, time, room, form, className, ignoreId = null }) {
+      const targetRoom = normalizeKey(room);
+      const targetClass = normalizeKey(formatClassLabel(form, className));
+      const ignorableRooms = ['kelas', 'dataranperhimpunan', 'online'];
+
+      for (const item of events) {
+        if (ignoreId && item.id === ignoreId) continue;
+        if (item.session !== session || item.day !== day || item.time !== time) continue;
+
+        if (targetRoom && !ignorableRooms.includes(targetRoom) && normalizeKey(item.room) === targetRoom) {
+          return {
+            type: 'room',
+            message: `"${item.room}" is already used on ${day} (${time}) for "${item.title}" (${formatClassLabel(item.form, item.className)} • ${item.lecturer}).`
+          };
+        }
+
+        if (targetClass && normalizeKey(formatClassLabel(item.form, item.className)) === targetClass) {
+          return {
+            type: 'class',
+            message: `${formatClassLabel(item.form, item.className)} already has "${item.title}" in that slot.`
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function clearDragHighlights() {
+      document.querySelectorAll('.cell.drag-over').forEach(cell => {
+        cell.classList.remove('drag-over');
+      });
+    }
+
+    function moveEventToSlot(eventId, targetDay, targetTime) {
+      const movingEvent = events.find(item => item.id === eventId);
+      if (!movingEvent) return;
+      if (movingEvent.day === targetDay && movingEvent.time === targetTime) return;
+
+      const conflict = findSlotConflict({
+        session: movingEvent.session,
+        day: targetDay,
+        time: targetTime,
+        room: movingEvent.room,
+        form: movingEvent.form,
+        className: movingEvent.className,
+        ignoreId: eventId
+      });
+
+      if (conflict) {
+        alert(conflict.message);
+        return;
+      }
+
+      movingEvent.day = targetDay;
+      movingEvent.time = targetTime;
+      saveEvents();
+      renderAllEvents();
+    }
+
+    function buildGrid() {
+      grid.innerHTML = '';
+
+      const cornerHeader = document.createElement('div');
+      cornerHeader.className = 'grid-header';
+      cornerHeader.textContent = 'Masa';
+      grid.appendChild(cornerHeader);
+
+      days.forEach(d => {
+        const dayHeader = document.createElement('div');
+        dayHeader.className = 'grid-header';
+        dayHeader.textContent = d.label;
+        grid.appendChild(dayHeader);
+      });
+
+      const slots = sessionSchedules[activeSession].slots;
+
+      slots.forEach(slot => {
+        if (slot.isBreak) {
+          const breakTime = document.createElement('div');
+          breakTime.className = 'break-slot';
+          breakTime.textContent = slot.label;
+          grid.appendChild(breakTime);
+
+          const breakBanner = document.createElement('div');
+          breakBanner.className = 'break-cell';
+          breakBanner.style.gridColumn = 'span 5';
+          breakBanner.textContent = slot.breakText;
+          grid.appendChild(breakBanner);
+          return;
+        }
+
+        const timeLabel = document.createElement('div');
+        timeLabel.className = 'time-slot';
+        timeLabel.textContent = slot.label;
+        grid.appendChild(timeLabel);
+
+        days.forEach(d => {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.day = d.key;
+          cell.dataset.time = slot.id;
+
+          cell.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer) {
+              e.dataTransfer.dropEffect = 'move';
+            }
+            cell.classList.add('drag-over');
+          });
+
+          cell.addEventListener('dragleave', (e) => {
+            if (!cell.contains(e.relatedTarget)) {
+              cell.classList.remove('drag-over');
+            }
+          });
+
+          cell.addEventListener('drop', (e) => {
+            e.preventDefault();
+            cell.classList.remove('drag-over');
+            const id = e.dataTransfer?.getData('text/plain') || draggedEventId;
+            if (id) {
+              moveEventToSlot(id, cell.dataset.day, cell.dataset.time);
+            }
+            draggedEventId = null;
+          });
+
+          grid.appendChild(cell);
+        });
+      });
+    }
+
+    function clearCells() {
+      document.querySelectorAll('.cell').forEach(cell => {
+        cell.innerHTML = '';
+      });
+    }
+
+    function deleteEvent(id) {
+      events = events.filter(item => item.id !== id);
+      if (editingEventId === id) {
+        toggleModal(false);
+      }
+      saveEvents();
+      refreshFilterOptions();
+      renderAllEvents();
+    }
+
+    function openEditModal(eventItem) {
+      editingEventId = eventItem.id;
+      modalHeading.textContent = `Edit Entry (${sessionSchedules[activeSession].label})`;
+      submitBtn.textContent = 'Update Entry';
+
+      refreshTimeOptions();
+      document.getElementById('eventTitle').value = eventItem.title || '';
+      document.getElementById('eventForm').value = eventItem.form || '';
+      document.getElementById('eventClass').value = eventItem.className || '';
+      document.getElementById('eventLecturer').value = eventItem.lecturer || '';
+      document.getElementById('eventRoom').value = eventItem.room || '';
+      document.getElementById('eventMeta').value = eventItem.meta || '';
+      document.getElementById('eventDay').value = eventItem.day || 'Mon';
+      document.getElementById('eventTime').value = eventItem.time || eventTimeSelect.options[0]?.value;
+
+      document.getElementById('modalBackdrop').classList.add('active');
+    }
+
+    function toggleModal(show) {
+      const backdrop = document.getElementById('modalBackdrop');
+      if (!show) {
+        backdrop.classList.remove('active');
+        editingEventId = null;
+        modalHeading.textContent = 'Add Timetable Entry';
+        submitBtn.textContent = 'Save Entry';
+        scheduleForm.reset();
+        return;
+      }
+
+      editingEventId = null;
+      modalHeading.textContent = `Add Entry (${sessionSchedules[activeSession].label})`;
+      submitBtn.textContent = 'Save Entry';
+      scheduleForm.reset();
+      refreshTimeOptions();
+
+      if (lecturerFilter.value !== 'ALL') {
+        document.getElementById('eventLecturer').value = lecturerFilter.value;
+      }
+      if (classFilter.value !== 'ALL') {
+        const parts = classFilter.value.split(' - ');
+        if (parts.length === 2) {
+          document.getElementById('eventForm').value = parts[0];
+          document.getElementById('eventClass').value = parts[1];
+        }
+      }
+
+      backdrop.classList.add('active');
+    }
+
+    function renderAllEvents() {
+      clearCells();
+      const selectedClass = classFilter.value;
+      const selectedLecturer = lecturerFilter.value;
+
+      const visibleEvents = events.filter(ev => {
+        if (ev.session !== activeSession) return false;
+        const matchesClass = selectedClass === 'ALL' || formatClassLabel(ev.form, ev.className) === selectedClass;
+        const matchesLecturer = selectedLecturer === 'ALL' || ev.lecturer === selectedLecturer;
+        return matchesClass && matchesLecturer;
+      });
+
+      visibleEvents.forEach((ev) => {
+        const { id, day, time, title, form, className, lecturer, room, meta } = ev;
+        const targetCell = document.querySelector(`.cell[data-day="${day}"][data-time="${time}"]`);
+        if (!targetCell) return;
+
+        const card = document.createElement('div');
+        card.className = 'event-card';
+        card.draggable = true;
+        card.dataset.id = id;
+        card.style.position = 'relative';
+        card.style.paddingRight = '3.2rem';
+
+        const theme = getLecturerTheme(lecturer);
+        card.style.setProperty('--card-bg', theme.bg);
+        card.style.setProperty('--card-border', theme.border);
+        card.style.setProperty('--card-tag', theme.tag);
+
+        card.addEventListener('dragstart', (e) => {
+          draggedEventId = id;
+          card.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', id);
+          }
+        });
+
+        card.addEventListener('dragend', () => {
+          draggedEventId = null;
+          card.classList.remove('dragging');
+          clearDragHighlights();
+        });
+
+        card.addEventListener('click', () => openEditModal(ev));
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'event-title';
+        titleEl.textContent = title;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'event-meta';
+        const classText = formatClassLabel(form, className);
+        metaEl.textContent = `${classText} • ${room} • ${lecturer}${meta ? ` • ${meta}` : ''}`;
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.textContent = '✎';
+        editBtn.title = 'Edit slot';
+        editBtn.draggable = false;
+        editBtn.style.cssText =
+          'position:absolute;top:6px;right:24px;background:none;border:none;color:#645385;font-size:0.95rem;cursor:pointer;line-height:1;';
+        editBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEditModal(ev);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '×';
+        delBtn.title = 'Remove slot';
+        delBtn.draggable = false;
+        delBtn.style.cssText =
+          'position:absolute;top:6px;right:8px;background:none;border:none;color:#645385;font-size:1rem;cursor:pointer;line-height:1;';
+        delBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteEvent(id);
+        });
+
+        card.appendChild(editBtn);
+        card.appendChild(delBtn);
+        card.appendChild(titleEl);
+        card.appendChild(metaEl);
+        targetCell.appendChild(card);
+      });
+    }
+
+    function switchSession(sessionKey) {
+      if (!sessionSchedules[sessionKey] || activeSession === sessionKey) return;
+      activeSession = sessionKey;
+
+      sessionTabButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.session === sessionKey);
+      });
+
+      buildGrid();
+      refreshTimeOptions();
+      refreshFilterOptions();
+      renderAllEvents();
+    }
+
+    sessionTabButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchSession(btn.dataset.session));
+    });
+
+    classFilter.addEventListener('change', renderAllEvents);
+    lecturerFilter.addEventListener('change', renderAllEvents);
+
+    scheduleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('eventTitle').value.trim();
+      const form = document.getElementById('eventForm').value.trim();
+      const className = document.getElementById('eventClass').value.trim();
+      const lecturer = document.getElementById('eventLecturer').value.trim();
+      const room = document.getElementById('eventRoom').value.trim();
+      const meta = document.getElementById('eventMeta').value.trim();
+      const day = document.getElementById('eventDay').value;
+      const time = document.getElementById('eventTime').value;
+
+      const conflict = findSlotConflict({
+        session: activeSession,
+        day,
+        time,
+        room,
+        form,
+        className,
+        ignoreId: editingEventId
+      });
+
+      if (conflict) {
+        alert(conflict.message);
+        return;
+      }
+
+      if (editingEventId) {
+        events = events.map(item =>
+          item.id === editingEventId
+            ? { ...item, title, form, className, lecturer, room, meta, day, time }
+            : item
+        );
+      } else {
+        events.push({
+          id: String(Date.now()),
+          session: activeSession,
+          title,
+          form,
+          className,
+          lecturer,
+          room,
+          meta,
+          day,
+          time
+        });
+      }
+
+      saveEvents();
+      refreshFilterOptions();
+      renderAllEvents();
+      toggleModal(false);
+    });
+
+    buildGrid();
+    refreshTimeOptions();
+    refreshFilterOptions();
+    renderAllEvents();
+  </script>
 </body>
 </html>
