@@ -2,31 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lab Scheduler</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Timetable</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>Lab schedule</h1>
-  <p class="sub">Book labs for classes, then drag a session to move it.</p>
-
   <form id="f" autocomplete="off">
-    <label>Day <select id="day"></select></label>
     <label>Lab <select id="lab"></select></label>
-    <label>Time <select id="time"></select></label>
-    <label>Teacher <input id="teacher" required maxlength="40" placeholder="e.g. Ms. Tan"></label>
-    <label>Class <input id="cls" required maxlength="40" placeholder="e.g. Chemistry 4B"></label>
+    <label>Day <select id="day"></select></label>
+    <label>Start period <select id="start"></select></label>
+    <label>Periods <select id="len"></select></label>
+    <label>Teacher <input id="teacher" required maxlength="40" placeholder="e.g. MS. TAN"></label>
+    <label>Class <input id="cls" required maxlength="30" placeholder="e.g. 4 BESTARI"></label>
     <button class="add" type="submit">Add session</button>
   </form>
-
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
-  <div class="tabs" id="tabs" role="tablist" aria-label="Day"></div>
-  <div class="board"><div class="grid" id="grid"></div></div>
-  <p class="hint">Click an empty slot to fill the form. Drag a session onto another slot to reschedule it on the same day.</p>
-</main>
 
+  <nav class="tabs" id="tabs" aria-label="Lab"></nav>
+  <h1 id="title"></h1>
+  <div class="sheet"><div class="grid" id="grid"></div></div>
+  <div class="foot"><span id="gen"></span><span>Click an empty period to book it. Drag a session to reschedule it.</span></div>
+</main>
 <script src="script.js"></script>
 </body>
 </html>
