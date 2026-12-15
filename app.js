@@ -230,7 +230,7 @@ const TRANSLATIONS = {
     bm: {
         // Navigation & landing
         home: 'Utama', admin: 'Admin', teacher: 'Guru/Pensyarah', student: 'Pelajar/Ibu Bapa',
-        hero: 'Jadual waktu yang faham waktu Malaysia.',
+        hero: 'Jadual Waktu Kelas bagi Pelbagai Jenis Sekolah',
         herosub: 'Tadika, SK, SMK dan IPT dalam satu sistem.',
         pick: 'Peringkat institusi', name: 'Nama anda',
         f1: 'SMK: Sesi Pagi dan Petang dengan rehat dan Jumaat yang dikunci.',
