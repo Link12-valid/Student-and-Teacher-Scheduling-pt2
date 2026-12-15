@@ -4,10 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Pengurusan Jadual Waktu</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <title>ChronoGrid · Teacher</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -21,13 +18,12 @@
 
         <div id="banners" class="banners"></div>
 
-        <div class="card">
+        <section class="card">
             <div id="printHeader" class="print-header"></div>
 
             <div class="toolbar">
                 <h3 id="title"></h3>
                 <span id="badge" class="badge"></span>
-                <select id="teacherSelect"></select>
                 <span class="spacer"></span>
                 <button class="btn primary" id="printBtn" data-i18n="print"></button>
 
@@ -38,7 +34,16 @@
             </div>
 
             <div id="timetable" class="timetable"></div>
-        </div>
+        </section>
+
+        <!-- Change requests -->
+        <section id="requestCard" class="card">
+            <h3 data-i18n="rq_title"></h3>
+            <div id="requestForm"></div>
+
+            <h3 class="sub-head" data-i18n="rq_mine"></h3>
+            <div id="myRequests"></div>
+        </section>
 
     </main>
 
