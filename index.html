@@ -1,1 +1,65 @@
+<!DOCTYPE html>
+<html lang="ms">
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengurusan Jadual Waktu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="index">
+
+    <!-- [BLADE: layouts/app.blade.php] -->
+    <header id="nav" class="nav"></header>
+
+    <!-- [BLADE: @section('content')] -->
+    <main>
+
+        <!-- Hero: headline + tier launcher -->
+        <section class="hero">
+            <div class="sky">
+                <i class="orb"></i>
+                <i class="cloud cloud-1"></i>
+                <i class="cloud cloud-2"></i>
+            </div>
+
+            <div class="hero-inner">
+                <div>
+                    <h1 data-i18n="hero"></h1>
+                    <p class="sub" data-i18n="herosub"></p>
+                </div>
+
+                <div class="card login">
+                    <p class="label" data-i18n="pick"></p>
+                    <div id="tiers" class="tiers"></div>
+
+                    <label class="label" for="userName" data-i18n="name"></label>
+                    <input id="userName" placeholder="Cikgu / Pelajar">
+
+                    <div class="roles">
+                        <button class="btn primary" data-go="adminview.html" data-i18n="admin"></button>
+                        <button class="btn primary" data-go="teacherview.html" data-i18n="teacher"></button>
+                        <button class="btn primary" data-go="studentview.html" data-i18n="student"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature cards -->
+        <section class="features">
+            <div class="card tilt" data-i18n="f1"></div>
+            <div class="card tilt" data-i18n="f2"></div>
+            <div class="card tilt" data-i18n="f3"></div>
+            <div class="card tilt" data-i18n="f4"></div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
