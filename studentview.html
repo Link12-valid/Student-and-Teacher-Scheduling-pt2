@@ -1,1 +1,44 @@
+<!DOCTYPE html>
+<html lang="ms">
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengurusan Jadual Waktu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="student">
+
+    <!-- [BLADE: layouts/app.blade.php] -->
+    <header id="nav" class="nav"></header>
+
+    <!-- [BLADE: @section('content')] -->
+    <main class="wrap narrow">
+
+        <div class="card">
+            <span id="badge" class="badge big"></span>
+            <div id="dayTabs" class="tabs"></div>
+        </div>
+
+        <div id="timeline" class="timeline"></div>
+
+        <div class="toolbar">
+            <button class="btn" id="weekBtn" data-i18n="weekly"></button>
+            <button class="btn primary" id="printBtn" data-i18n="print"></button>
+        </div>
+
+        <div id="weekCard" class="card" hidden>
+            <div id="printHeader" class="print-header"></div>
+            <div id="timetable" class="timetable"></div>
+        </div>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
