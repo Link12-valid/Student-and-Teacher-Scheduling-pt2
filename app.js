@@ -699,6 +699,24 @@ function renderTimetable(container, options = {}) {
     container.innerHTML = html;
 }
 
+/** Red banner at the top of the page, so a broken page explains itself. */
+function showFatalError(message) {
+    const bar = document.createElement('div');
+
+    bar.textContent = '⚠ ' + message;
+    bar.style.cssText = 'position:sticky;top:0;z-index:999;padding:.7rem 1rem;color:#fff;background:#e5484d;font:600 14px system-ui,sans-serif';
+    document.body.prepend(bar);
+}
+
+/** Throw a clear message when an HTML file is older than app.js. */
+function requireElements(ids) {
+    const missing = ids.filter(id => !$(id));
+
+    if (missing.length) {
+        throw new Error(`${location.pathname.split('/').pop() || 'this page'} is out of date: missing #${missing.join(', #')}. Upload the latest version of this HTML file.`);
+    }
+}
+
 function showToast(message, isError = false) {
     const toast = document.createElement('div');
 
@@ -856,6 +874,7 @@ function enableTilt() {
 
 /* ---------- index.html ---------- */
 function initIndexPage() {
+    requireElements(['tiers', 'welcomeLine', 'roles']);
     const pages = [['admin', 'adminview.html'], ['teacher', 'teacherview.html'], ['student', 'studentview.html']];
 
     /* -- Tier launcher -- */
@@ -1236,6 +1255,7 @@ async function hashPassword(text) {
 }
 
 function initLoginPage() {
+    requireElements(['authForm', 'tabLogin', 'tabRegister', 'nameGroup', 'roleGroup', 'role', 'confirmGroup', 'submitBtn']);
     let mode = 'login';                                         // 'login' | 'register'
     const getAccounts = () => readJSON(ACCOUNTS_KEY, []);
     const isEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -1351,6 +1371,7 @@ function initLoginPage() {
 
 /* ---------- profile.html ---------- */
 function initProfilePage() {
+    requireElements(['profileInput', 'profileInfo', 'saveProfileBtn', 'profileLogoutBtn']);
     const save = () => {
         const name = $('profileInput').value.trim();
 
@@ -1575,7 +1596,12 @@ function boot() {
     document.body.className = (switching ? 'switching ' : '') + 'th-' + theme;
 
     renderNav();
-    PAGES[document.body.dataset.page]();
+    try {
+        PAGES[document.body.dataset.page]();
+    } catch (error) {
+        console.error(error);
+        showFatalError(error.message);
+    }
     applyTranslations();
     enableTilt();
 }
@@ -1588,4 +1614,5 @@ function refresh() {
     boot();
 }
 
+window.addEventListener('error', event => showFatalError(event.message));
 boot();
