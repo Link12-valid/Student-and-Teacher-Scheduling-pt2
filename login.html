@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- [BLADE: <meta name="csrf-token" content="{{ csrf_token() }}">] -->
+    <title>Log Masuk — SPJW</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="login">
+
+    <!-- [BLADE: layouts/app.blade.php] -->
+    <header id="nav" class="nav"></header>
+
+    <!-- [BLADE: @section('content')] -->
+    <main class="auth-wrapper">
+
+        <!-- Left: brand panel with a mini timetable preview -->
+        <section class="brand-panel">
+            <div class="brand-badge" data-i18n="loginBadge">ACADEMIC &amp; STAFF PORTAL</div>
+            <h1>SPJW</h1>
+            <p class="subtitle" data-i18n="loginSubtitle">Smart Class &amp; Room Scheduling System</p>
+
+            <div class="mini-timetable" aria-hidden="true">
+                <div class="tt-header">
+                    <span>ISN</span>
+                    <span>SEL</span>
+                    <span>RAB</span>
+                    <span>KHA</span>
+                </div>
+                <div class="tt-grid">
+                    <div class="tt-slot active-slot">08:00<br><strong>CS101</strong></div>
+                    <div class="tt-slot"></div>
+                    <div class="tt-slot active-slot light">08:00<br><strong>LAB B</strong></div>
+                    <div class="tt-slot"></div>
+
+                    <div class="tt-slot"></div>
+                    <div class="tt-slot active-slot">10:00<br><strong>MATH2</strong></div>
+                    <div class="tt-slot"></div>
+                    <div class="tt-slot active-slot light">10:00<br><strong>SEMINAR</strong></div>
+                </div>
+            </div>
+
+            <p class="panel-footer" data-i18n="loginFooter">Manage sessions, prevent room clashes, and export schedules in one place.</p>
+        </section>
+
+        <!-- Right: form panel -->
+        <section class="form-panel">
+            <div class="form-header">
+                <h2 id="formTitle">Welcome back</h2>
+                <p id="formSubtitle">Sign in to access your timetable workspace.</p>
+            </div>
+
+            <!-- Mode switcher -->
+            <div class="tab-switcher">
+                <button type="button" id="tabLogin" class="tab-btn active" data-i18n="login">Log In</button>
+                <button type="button" id="tabRegister" class="tab-btn" data-i18n="tabRegister">Register</button>
+            </div>
+
+            <div id="alertBox" class="alert hidden" role="alert"></div>
+
+            <!-- Laravel later: action="{{ route('login') }}" method="POST" + @csrf -->
+            <form id="authForm" novalidate>
+                <div class="input-group hidden" id="nameGroup">
+                    <label for="fullName" data-i18n="fullName">Full Name</label>
+                    <input type="text" id="fullName" autocomplete="name" placeholder="e.g., Alex Morgan">
+                </div>
+
+                <div class="input-group">
+                    <label for="email" data-i18n="email">Email Address</label>
+                    <input type="email" id="email" autocomplete="email" placeholder="name@institution.edu" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password" data-i18n="password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" autocomplete="current-password" required>
+                        <button type="button" id="togglePassword" class="toggle-pw">Show</button>
+                    </div>
+                </div>
+
+                <div class="input-group hidden" id="confirmGroup">
+                    <label for="confirmPassword" data-i18n="confirmPw">Confirm Password</label>
+                    <input type="password" id="confirmPassword" autocomplete="new-password">
+                </div>
+
+                <button type="submit" id="submitBtn" class="primary-btn">Open Timetable</button>
+            </form>
+
+            <p class="switch-text">
+                <span id="switchPrompt">New to the timetable system?</span>
+                <a href="#" id="switchLink">Create an account</a>
+            </p>
+
+            <p class="demo-hint" data-i18n="demoHint">Demo account: demo@spjw.my / demo1234</p>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
