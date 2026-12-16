@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil — SPJW</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="profile">
+  <nav class="nav" id="nav"></nav>
+
+  <main class="wrap narrow">
+    <div class="card">
+      <h3 data-i18n="profile">Profil</h3>
+
+      <label class="label" data-i18n="name">Nama anda</label>
+      <input type="text" id="profileName" placeholder="Masukkan nama anda...">
+
+      <div class="row" style="margin-top: 1.2rem; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn primary" id="saveProfileBtn">Simpan / Save</button>
+
+        <!-- Priority Logout Option -->
+        <button type="button" class="btn danger" id="profileLogoutBtn" data-i18n="logout">Log Keluar</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
