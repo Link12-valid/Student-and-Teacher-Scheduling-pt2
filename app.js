@@ -8,7 +8,7 @@
    5.  Config accessors
    6.  Scheduling engine  (slots, locked cells, clash detection, auto-fill)
    7.  Rendering          (timetable grid, navigation, toast)
-   8.  Pages              (index, admin, teacher, student)
+   8.  Pages              (index, admin, teacher, student, profile, settings)
    9.  Relief / replacement panel
    10. Boot
    ========================================================================== */
@@ -233,6 +233,10 @@ const TRANSLATIONS = {
         logoutTitle: 'Pengesahan Log Keluar', 
         logoutConfirm: 'Adakah anda pasti mahu log keluar? (Are you sure you want to logout?)',
         cancel: 'Batal', yesLogout: 'Ya, Log Keluar',
+        save: 'Simpan', saved: 'Disimpan!', language: 'Bahasa',
+        logoutFinalTitle: 'Pengesahan Akhir',
+        logoutFinalConfirm: 'Anda akan dikembalikan ke halaman utama dan perlu memasukkan nama semula. Teruskan?',
+        logoutNow: 'Log Keluar Sekarang',
         // Navigation & landing
         home: 'Utama', admin: 'Admin', teacher: 'Guru/Pensyarah', student: 'Pelajar/Ibu Bapa',
         hero: 'Jadual waktu yang faham waktu Malaysia.',
@@ -272,6 +276,10 @@ const TRANSLATIONS = {
         logoutTitle: 'Confirm Logout',
         logoutConfirm: 'Are you sure you want to logout?',
         cancel: 'Cancel', yesLogout: 'Yes, Logout',
+        save: 'Save', saved: 'Saved!', language: 'Language',
+        logoutFinalTitle: 'Final Confirmation',
+        logoutFinalConfirm: 'You will be returned to the home page and need to enter your name again. Continue?',
+        logoutNow: 'Logout Now',
         // Navigation & landing
         home: 'Home', admin: 'Admin', teacher: 'Teacher/Lecturer', student: 'Student/Parent',
         hero: 'Timetables that understand Malaysia.',
@@ -640,12 +648,15 @@ function renderNav() {
             `<a class="${page === currentPage ? 'active' : ''}" href="${href}" data-i18n="${key}"></a>`).join('')}
         <span class="spacer"></span>
         ${state.user ? `
-            <div class="profile">
-                <button class="btn" id="profileBtn">👤 <span id="profileName"></span> ▾</button>
-                <div class="profile-menu" id="profileMenu" hidden>
-                    <button data-i18n="profile"></button>
-                    <button data-i18n="settings"></button>
-                    <button id="logoutBtn" data-i18n="logout"></button>
+            <div class="profile-menu" id="profileMenu">
+                <button class="profile-trigger" id="profileBtn" aria-haspopup="true">
+                    <span class="avatar" id="navAvatar"></span>
+                    <span id="navUserName"></span> ▾
+                </button>
+                <div class="dropdown">
+                    <a href="profile.html" data-i18n="profile"></a>
+                    <a href="settings.html" data-i18n="settings"></a>
+                    <button class="danger" id="logoutBtn" data-i18n="logout"></button>
                 </div>
             </div>` : ''}
         <select id="tierSelect">${buildOptions(tierOptions)}</select>
@@ -664,10 +675,16 @@ function renderNav() {
 
     /* Profile menu (only when someone is "logged in") */
     if (state.user) {
-        $('profileName').textContent = state.user;      // textContent keeps odd characters safe
+        $('navUserName').textContent = state.user;          // textContent keeps odd characters safe
+        $('navAvatar').textContent = state.user.charAt(0).toUpperCase();
+
         $('profileBtn').onclick = event => {
             event.stopPropagation();
-            $('profileMenu').hidden = !$('profileMenu').hidden;
+            const menu = $('profileMenu');
+            const willOpen = !menu.classList.contains('open');
+
+            menu.classList.toggle('open', willOpen);
+            if (!willOpen) event.currentTarget.blur();      // :focus-within would keep it open
         };
         $('logoutBtn').onclick = showLogoutDialog;
     }
@@ -675,35 +692,56 @@ function renderNav() {
     // Clicking anywhere else closes the menu
     document.onclick = () => {
         const menu = $('profileMenu');
-        if (menu) menu.hidden = true;
+        if (!menu) return;
+
+        menu.classList.remove('open');
+        if (menu.contains(document.activeElement)) document.activeElement.blur();
     };
 }
 
-/** Confirmation popup, then clear the saved name and return to the landing page. */
+/** Clear the saved name and return to the landing page. */
+function logout() {
+    state.user = '';
+    saveState();
+    location.href = 'index.html';
+}
+
+/** Two-step logout confirmation: "Are you sure?" then a final "Logout Now". */
 function showLogoutDialog() {
-    const overlay = document.createElement('div');
+    const backdrop = document.createElement('div');
 
-    overlay.className = 'modal-overlay';
-    overlay.innerHTML = `
-        <div class="modal card">
-            <h3>${t('logoutTitle')}</h3>
-            <p>${t('logoutConfirm')}</p>
-            <div class="row">
-                <button class="btn" id="cancelLogout">${t('cancel')}</button>
-                <button class="btn primary" id="confirmLogout">${t('yesLogout')}</button>
-            </div>
-        </div>`;
-    document.body.appendChild(overlay);
+    backdrop.className = 'modal-backdrop open';
+    document.body.appendChild(backdrop);
 
-    const close = () => overlay.remove();
-
-    overlay.querySelector('#cancelLogout').onclick = close;
-    overlay.onclick = event => { if (event.target === overlay) close(); };
-    overlay.querySelector('#confirmLogout').onclick = () => {
-        state.user = '';
-        saveState();
-        location.href = 'index.html';
+    const onKey = event => { if (event.key === 'Escape') close(); };
+    const close = () => {
+        document.removeEventListener('keydown', onKey);
+        backdrop.remove();
     };
+
+    function renderStep(step) {
+        const isFinal = step === 2;
+
+        backdrop.innerHTML = `
+            <div class="modal-box">
+                <small class="modal-step">${step}/2</small>
+                <h3>${t(isFinal ? 'logoutFinalTitle' : 'logoutTitle')}</h3>
+                <p>${t(isFinal ? 'logoutFinalConfirm' : 'logoutConfirm')}</p>
+                <div class="modal-actions">
+                    <button class="btn" id="cancelLogout">${t('cancel')}</button>
+                    <button class="btn ${isFinal ? 'danger' : 'primary'}" id="confirmLogout">
+                        ${t(isFinal ? 'logoutNow' : 'yesLogout')}
+                    </button>
+                </div>
+            </div>`;
+
+        backdrop.querySelector('#cancelLogout').onclick = close;
+        backdrop.querySelector('#confirmLogout').onclick = isFinal ? logout : () => renderStep(2);
+    }
+
+    document.addEventListener('keydown', onKey);
+    backdrop.onclick = event => { if (event.target === backdrop) close(); };
+    renderStep(1);
 }
 
 /** Animate a number from 0 up to `target`. */
@@ -1088,6 +1126,34 @@ function initStudentPage() {
 }
 
 
+/* ---------- profile.html ---------- */
+function initProfilePage() {
+    const save = () => {
+        state.user = $('profileInput').value.trim();
+        saveState();
+        renderNav();                // refresh the name / avatar in the nav
+        applyTranslations();
+        showToast(t('saved'));
+    };
+
+    $('profileInput').value = state.user;
+    $('profileInput').onkeydown = event => { if (event.key === 'Enter') save(); };
+    $('saveProfileBtn').onclick = save;
+    $('profileLogoutBtn').onclick = showLogoutDialog;
+}
+
+
+/* ---------- settings.html ---------- */
+function initSettingsPage() {
+    $('settingTier').innerHTML = buildOptions(
+        Object.entries(TIER_CONFIG).map(([key, tier]) => [key, tier.name])
+    );
+
+    bindSelect('settingTier', state.tier, value => { state.tier = value; saveState(); refresh(); });
+    bindSelect('settingLang', state.lang, value => { state.lang = value; saveState(); refresh(); });
+}
+
+
 /* ==========================================================================
    9. RELIEF / REPLACEMENT PANEL  (admin page, bottom)
    ========================================================================== */
@@ -1262,6 +1328,8 @@ const PAGES = {
     admin: initAdminPage,
     teacher: initTeacherPage,
     student: initStudentPage,
+    profile: initProfilePage,
+    settings: initSettingsPage,
 };
 
 /** Apply the theme for the active tier / session, then build the page. */
