@@ -4,75 +4,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChronoGrid</title>
+    <title>Sistem Pengurusan Jadual Waktu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body data-page="index" class="auth">
+<body data-page="index">
 
-    <!-- [BLADE: auth/login.blade.php] -->
-    <main class="auth-card">
+    <!-- [BLADE: layouts/app.blade.php] -->
+    <header id="nav" class="nav"></header>
 
-        <section class="auth-brand">
-            <span class="pill" data-i18n="brand_tag"></span>
-            <div>
-                <h1>ChronoGrid</h1>
-                <p class="muted" data-i18n="brand_sub"></p>
+    <!-- [BLADE: @section('content')] -->
+    <main>
+
+        <!-- Hero: headline + tier launcher -->
+        <section class="hero">
+            <div class="sky">
+                <i class="orb"></i>
+                <i class="cloud cloud-1"></i>
+                <i class="cloud cloud-2"></i>
             </div>
 
-            <!-- Decorative preview -->
-            <div class="preview" aria-hidden="true">
-                <div class="mini-grid">
-                    <b>Mon</b><b>Tue</b><b>Wed</b><b>Thu</b>
-                    <div class="mini solid">08:00<br><strong>CS101</strong></div>
-                    <div class="mini"></div>
-                    <div class="mini soft">08:00<br><strong>LAB B</strong></div>
-                    <div class="mini"></div>
-                    <div class="mini"></div>
-                    <div class="mini solid">10:00<br><strong>MATH2</strong></div>
-                    <div class="mini"></div>
-                    <div class="mini soft">10:00<br><strong>SEMINAR</strong></div>
+            <div class="hero-inner">
+                <div>
+                    <h1 data-i18n="hero"></h1>
+                    <p class="sub" data-i18n="herosub"></p>
+                </div>
+
+                <div class="card login">
+                    <p class="label" data-i18n="pick"></p>
+                    <div id="tiers" class="tiers"></div>
+
+                    <label class="label" for="userName" data-i18n="name"></label>
+                    <input id="userName" placeholder="Cikgu / Pelajar">
+
+                    <div class="roles">
+                        <button class="btn primary" data-go="adminview.html" data-i18n="admin"></button>
+                        <button class="btn primary" data-go="teacherview.html" data-i18n="teacher"></button>
+                        <button class="btn primary" data-go="studentview.html" data-i18n="student"></button>
+                    </div>
                 </div>
             </div>
-
-            <p class="muted" data-i18n="brand_note"></p>
         </section>
 
-        <form id="authForm" class="auth-form" novalidate>
-            <button type="button" class="btn small lang" id="langBtn"></button>
-
-            <div>
-                <h2 data-i18n="welcome"></h2>
-                <p class="muted" data-i18n="welcome_sub"></p>
-            </div>
-
-            <div class="seg" id="modeTabs">
-                <button type="button" class="active" data-mode="login" data-i18n="login"></button>
-                <button type="button" data-mode="register" data-i18n="register"></button>
-            </div>
-
-            <div class="field" id="nameField" hidden>
-                <label for="fullName" data-i18n="fullname"></label>
-                <input id="fullName" autocomplete="name">
-            </div>
-
-            <div class="field">
-                <label for="loginId" data-i18n="id_label"></label>
-                <input id="loginId" data-i18n-ph="id_ph" autocomplete="username">
-            </div>
-
-            <div class="field">
-                <label for="password" data-i18n="pw"></label>
-                <div class="pw-wrap">
-                    <input id="password" type="password" data-i18n-ph="pw_ph" autocomplete="current-password">
-                    <button type="button" class="pw-toggle" id="pwToggle" data-i18n="show"></button>
-                </div>
-            </div>
-
-            <p id="authMsg" class="msg" role="alert" hidden></p>
-
-            <button class="btn primary wide" id="submitBtn" type="submit" data-i18n="open"></button>
-        </form>
+        <!-- Feature cards -->
+        <section class="features">
+            <div class="card tilt" data-i18n="f1"></div>
+            <div class="card tilt" data-i18n="f2"></div>
+            <div class="card tilt" data-i18n="f3"></div>
+            <div class="card tilt" data-i18n="f4"></div>
+        </section>
 
     </main>
 
