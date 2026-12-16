@@ -721,7 +721,7 @@ input {
         --muted: #555;
     }
 }
-  /* ---------- 10. profile settings withd dropdown function---------- */
+  /* ---------- 10. Profile & settings: dropdown menu and logout modal ---------- */
 .profile-menu {
   position: relative;
   margin-left: auto; /* it'll Pushto the top right */
@@ -729,7 +729,6 @@ input {
 .profile-trigger{
     display: flex;
     align-items: center;
-    cursor: pointer;
     gap: 0.5rem;
   padding: 0.35rem 0.75rem;
   font: inherit;
@@ -742,7 +741,8 @@ input {
   transition: 0.2s;
 }
 .profile-trigger:hover {
-  background: var(--accent); 
+  color: #fff;
+  background: var(--accent);
 }
 
 .avatar {
@@ -849,4 +849,24 @@ input {
   .modal-backdrop {
     display: none !important;
   }
+}
+
+/* Profile page layout and logout modal text */
+.profile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.2rem;
+}
+
+.modal-box p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+.modal-step {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+  color: var(--accent);
 }
