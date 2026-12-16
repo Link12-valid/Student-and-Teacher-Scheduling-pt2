@@ -721,28 +721,40 @@ input {
         --muted: #555;
     }
 }
-  /* ---------- 10. Profile & settings: dropdown menu and logout modal ---------- */
+ /* ---------- 10. Profile & settings: luxury animated dropdown ---------- */
 .profile-menu {
   position: relative;
-  margin-left: auto; /* it'll Pushto the top right */
+  margin-left: auto;
+  perspective: 900px;
 }
-.profile-trigger{
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  padding: 0.35rem 0.75rem;
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
   font: inherit;
   font-weight: 600;
   color: var(--ink);
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--line);
   border-radius: 99px;
   cursor: pointer;
-  transition: 0.2s;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
-.profile-trigger:hover {
-  color: #fff;
-  background: var(--accent);
+
+.profile-trigger:hover,
+.profile-menu:hover .profile-trigger,
+.profile-menu.open .profile-trigger {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 20px -4px color-mix(in srgb, var(--accent) 35%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
 .avatar {
@@ -753,149 +765,175 @@ input {
   font-size: 13px;
   font-weight: 800;
   color: #fff;
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #000));
   border-radius: 50%;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
+.profile-menu:hover .avatar,
+.profile-menu.open .avatar {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+/* Frosted glass floating panel with 3D swing + spring physics */
 .dropdown {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   right: 0;
   z-index: 50;
   display: grid;
-  gap: 0.2rem;
-  min-width: 190px;
-  padding: 0.4rem;
-  background: var(--card);
-  border: 1px solid var(--line);
+  gap: 0.25rem;
+  min-width: 215px;
+  padding: 0.5rem;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
   border-radius: var(--radius);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.28),
+    0 4px 16px -2px color-mix(in srgb, var(--accent) 18%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 
-  /* Dynamic drop-down starting state */
+  /* Closed state: 3D tilted up, slightly blurred, scaled down */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  filter: blur(6px);
   transform-origin: top right;
-  transform: translateY(-10px) scale(0.95);
+  transform: translateY(-14px) rotateX(-14deg) scale(0.92);
   transition:
-    opacity 0.22s ease,
-    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
-    visibility 0.22s;
+    opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.22, 1.28, 0.36, 1),
+    visibility 0.28s;
 }
 
-/* Invisible hover bridge so moving the mouse down doesn't close it */
+/* Top accent light-bar shimmer */
+.dropdown::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.85;
+  border-radius: 99px;
+}
+
+/* Invisible hover bridge so cursor never loses focus across the 10px gap */
 .dropdown::before {
   content: "";
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 0;
   right: 0;
-  height: 10px;
+  height: 12px;
 }
 
+/* Open state */
 .profile-menu:hover .dropdown,
 .profile-menu.open .dropdown,
 .profile-menu:focus-within .dropdown {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transform: translateY(0) rotateX(0deg) scale(1);
 }
 
-.dropdown a, 
+/* Staggered cascade entrance for every link/button inside */
+.dropdown a,
 .dropdown button {
+  position: relative;
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  padding: 0.58rem 0.8rem;
   font: inherit;
+  font-weight: 500;
+  text-align: left;
   color: var(--ink);
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   text-decoration: none;
   cursor: pointer;
-  transition: 0.15s;
+
+  /* Stagger start state */
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
+
+/* Cascade timing per item */
+.profile-menu:hover .dropdown > :nth-child(1),
+.profile-menu.open .dropdown > :nth-child(1),
+.profile-menu:focus-within .dropdown > :nth-child(1) {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.05s;
+}
+
+.profile-menu:hover .dropdown > :nth-child(2),
+.profile-menu.open .dropdown > :nth-child(2),
+.profile-menu:focus-within .dropdown > :nth-child(2) {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.10s;
+}
+
+.profile-menu:hover .dropdown > :nth-child(3),
+.profile-menu.open .dropdown > :nth-child(3),
+.profile-menu:focus-within .dropdown > :nth-child(3) {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.15s;
+}
+
+.profile-menu:hover .dropdown > :nth-child(4),
+.profile-menu.open .dropdown > :nth-child(4),
+.profile-menu:focus-within .dropdown > :nth-child(4) {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.20s;
+}
+
+/* Magnetic hover glide + accent glow */
 .dropdown a:hover,
 .dropdown button:hover {
-    background: var(--cell);
+  background: color-mix(in srgb, var(--accent) 16%, var(--cell));
   color: var(--accent);
-}  
+  transform: translateX(5px);
+  box-shadow: inset 3px 0 0 var(--accent);
+  transition-delay: 0s !important;
+}
+
+.dropdown a:active,
+.dropdown button:active {
+  transform: translateX(5px) scale(0.97);
+}
+
+/* Danger / Logout button */
 .dropdown button.danger,
 .btn.danger {
   color: #e5484d;
 }
-.dropdown button.danger:hover  {
-  background: rgba(229, 72, 77, 0.12);
-}
-.btn.danger{
-    border-color: #e5484d;
-}
-.btn.danger:hover {
-  background: #e5484d;
-  color: #fff;
+
+.dropdown button.danger:hover {
+  background: rgba(229, 72, 77, 0.14);
+  color: #e5484d;
+  box-shadow: inset 3px 0 0 #e5484d;
 }
 
-/* Double-step logout modal */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: none;
-  place-items: center;
-  padding: 1rem;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal-backdrop.open {
-  display: grid;
-}
-
-.modal-box {
-  width: 100%;
-  max-width: 380px;
-  padding: 1.5rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-  animation: pop 0.25s both;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1.2rem;
-}
-
-@media print {
-  .profile-menu,
-  .modal-backdrop {
-    display: none !important;
-  }
-}
-
-/* Profile page layout and logout modal text */
-.profile-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 1.2rem;
-}
-
-.modal-box p {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-}
-
-.modal-step {
-  display: block;
-  margin-bottom: 0.3rem;
-  font-weight: 700;
-  color: var(--accent);
-}
 
 
 /* ---------- 11. Login / register page ---------- */
