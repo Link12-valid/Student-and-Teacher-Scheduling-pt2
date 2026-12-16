@@ -228,6 +228,11 @@ const TIER_CONFIG = {
 
 const TRANSLATIONS = {
     bm: {
+        // Log out profile
+        profile: 'Profil', settings: 'Tetapan', logout: 'Log Keluar',
+        logoutTitle: 'Pengesahan Log Keluar', 
+        logoutConfirm: 'Adakah anda pasti mahu log keluar? (Are you sure you want to logout?)',
+        cancel: 'Batal', yesLogout: 'Ya, Log Keluar',
         // Navigation & landing
         home: 'Utama', admin: 'Admin', teacher: 'Guru/Pensyarah', student: 'Pelajar/Ibu Bapa',
         hero: 'Jadual waktu yang faham waktu Malaysia.',
@@ -262,6 +267,12 @@ const TRANSLATIONS = {
         noNotices: 'Tiada notis hari ini',
     },
     en: {
+        //logout button
+        profile: 'Profile', settings: 'Settings', logout: 'Logout',
+        logoutTitle: 'Confirm Logout',
+        logoutConfirm: 'Are you sure you want to logout?',
+        cancel: 'Cancel', yesLogout: 'Yes, Logout',
+        // Navigation & landing
         home: 'Home', admin: 'Admin', teacher: 'Teacher/Lecturer', student: 'Student/Parent',
         hero: 'Timetables that understand Malaysia.',
         herosub: 'Tadika, SK, SMK and universities in one system.',
@@ -628,7 +639,15 @@ function renderNav() {
         ${links.map(([page, href, key]) =>
             `<a class="${page === currentPage ? 'active' : ''}" href="${href}" data-i18n="${key}"></a>`).join('')}
         <span class="spacer"></span>
-        ${state.user ? `<span class="badge">${state.user}</span>` : ''}
+        ${state.user ? `
+            <div class="profile">
+                <button class="btn" id="profileBtn">👤 <span id="profileName"></span> ▾</button>
+                <div class="profile-menu" id="profileMenu" hidden>
+                    <button data-i18n="profile"></button>
+                    <button data-i18n="settings"></button>
+                    <button id="logoutBtn" data-i18n="logout"></button>
+                </div>
+            </div>` : ''}
         <select id="tierSelect">${buildOptions(tierOptions)}</select>
         <button class="btn" id="langBtn">${state.lang === 'bm' ? 'EN' : 'BM'}</button>`;
 
@@ -641,6 +660,49 @@ function renderNav() {
         state.lang = state.lang === 'bm' ? 'en' : 'bm';
         saveState();
         refresh();
+    };
+
+    /* Profile menu (only when someone is "logged in") */
+    if (state.user) {
+        $('profileName').textContent = state.user;      // textContent keeps odd characters safe
+        $('profileBtn').onclick = event => {
+            event.stopPropagation();
+            $('profileMenu').hidden = !$('profileMenu').hidden;
+        };
+        $('logoutBtn').onclick = showLogoutDialog;
+    }
+
+    // Clicking anywhere else closes the menu
+    document.onclick = () => {
+        const menu = $('profileMenu');
+        if (menu) menu.hidden = true;
+    };
+}
+
+/** Confirmation popup, then clear the saved name and return to the landing page. */
+function showLogoutDialog() {
+    const overlay = document.createElement('div');
+
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+        <div class="modal card">
+            <h3>${t('logoutTitle')}</h3>
+            <p>${t('logoutConfirm')}</p>
+            <div class="row">
+                <button class="btn" id="cancelLogout">${t('cancel')}</button>
+                <button class="btn primary" id="confirmLogout">${t('yesLogout')}</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+
+    const close = () => overlay.remove();
+
+    overlay.querySelector('#cancelLogout').onclick = close;
+    overlay.onclick = event => { if (event.target === overlay) close(); };
+    overlay.querySelector('#confirmLogout').onclick = () => {
+        state.user = '';
+        saveState();
+        location.href = 'index.html';
     };
 }
 
