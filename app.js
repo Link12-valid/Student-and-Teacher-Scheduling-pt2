@@ -8,8 +8,7 @@
    5.  Config accessors
    6.  Scheduling engine  (slots, locked cells, clash detection, auto-fill)
    7.  Rendering          (timetable grid, navigation, toast)
-   8.  Pages              (sign-in, admin, teacher, student)
-   8b. Access & requests  (roles, login, change requests, admin panels)
+   8.  Pages              (index, admin, teacher, student)
    9.  Relief / replacement panel
    10. Boot
    ========================================================================== */
@@ -231,6 +230,13 @@ const TRANSLATIONS = {
     bm: {
         // Navigation & landing
         home: 'Utama', admin: 'Admin', teacher: 'Guru/Pensyarah', student: 'Pelajar/Ibu Bapa',
+        hero: 'Jadual waktu yang faham waktu Malaysia.',
+        herosub: 'Tadika, SK, SMK dan IPT dalam satu sistem.',
+        pick: 'Peringkat institusi', name: 'Nama anda',
+        f1: 'SMK: Sesi Pagi dan Petang dengan rehat dan Jumaat yang dikunci.',
+        f2: 'SK: Rehat berperingkat untuk Tahap 1 dan Tahap 2.',
+        f3: 'IPT: Kuliah, Tutorial dan Amali dalam grid sejam.',
+        f4: 'Blok Solat Jumaat ikut Sabah/Sarawak atau Semenanjung.',
         // Admin controls
         week: 'Minggu bekerja', jumaat: 'Solat Jumaat', option: 'Pilihan', stream: 'Aliran',
         science: 'Sains', arts: 'Sastera',
@@ -257,6 +263,13 @@ const TRANSLATIONS = {
     },
     en: {
         home: 'Home', admin: 'Admin', teacher: 'Teacher/Lecturer', student: 'Student/Parent',
+        hero: 'Timetables that understand Malaysia.',
+        herosub: 'Tadika, SK, SMK and universities in one system.',
+        pick: 'Institution tier', name: 'Your name',
+        f1: 'SMK: Morning and Afternoon sessions with locked recess and Fridays.',
+        f2: 'SK: Staggered recess for Tahap 1 and Tahap 2.',
+        f3: 'Uni: Lectures, Tutorials and Labs on an hourly grid.',
+        f4: 'Friday prayer blackout for Sabah/Sarawak or Peninsular.',
         week: 'Working week', jumaat: 'Friday prayer', option: 'Option', stream: 'Stream',
         science: 'Science', arts: 'Arts',
         avail: 'Unassigned blocks', reset: 'Clear', undo: 'Undo', auto: 'Auto-fill',
@@ -279,84 +292,6 @@ const TRANSLATIONS = {
 };
 
 
-/* ---------- Sign-in, requests and settings ---------- */
-Object.assign(TRANSLATIONS.bm, {
-    brand_tag: 'Portal akademik & kakitangan',
-    brand_sub: 'Sistem jadual waktu pintar',
-    brand_note: 'Urus sesi, elak pertembungan guru dan bilik, serta cetak jadual di satu tempat.',
-    welcome: 'Selamat kembali',
-    welcome_sub: 'Log masuk untuk membuka jadual anda.',
-    login: 'Log masuk', register: 'Daftar', fullname: 'Nama penuh',
-    id_label: 'E-mel atau ID', id_ph: 'nama@institusi.edu atau ID',
-    pw: 'Kata laluan', pw_ph: 'Masukkan kata laluan', pw_ph_new: 'Sekurang-kurangnya 6 aksara',
-    show: 'Tunjuk', hide: 'Sembunyi', open: 'Buka jadual', create: 'Cipta akaun', logout: 'Log keluar',
-    err_login: 'E-mel/ID atau kata laluan tidak betul.',
-    err_pending: 'Akaun anda menunggu kelulusan admin.',
-    err_short: 'Kata laluan mesti sekurang-kurangnya 6 aksara.',
-    err_exists: 'Akaun ini sudah wujud. Sila log masuk.',
-    err_unlisted: 'E-mel/ID ini tiada dalam senarai. Minta admin menambahnya.',
-    err_fields: 'Isi e-mel/ID dan nama.',
-    ok_pending: 'Akaun dicipta. Admin perlu meluluskannya sebelum anda boleh log masuk.',
-    tab_board: 'Jadual', tab_requests: 'Permintaan', tab_people: 'Pengguna & tetapan',
-    req_title: 'Permintaan tukar jadual', req_none: 'Tiada permintaan lagi.',
-    approve: 'Lulus', reject: 'Tolak',
-    st_pending: 'Menunggu', st_approved: 'Diluluskan', st_rejected: 'Ditolak', st_invited: 'Dijemput', st_active: 'Aktif',
-    req_approved: 'Permintaan diluluskan. Jadual dikemas kini.',
-    req_rejected: 'Permintaan ditolak.',
-    err_gone: 'Kelas asal sudah tiada dalam jadual.',
-    err_context: 'Buka jadual yang sama (jenis, pilihan, minggu) dahulu.',
-    rq_title: 'Mohon tukar jadual', rq_class: 'Kelas yang ditukar',
-    rq_day: 'Hari dipilih', rq_time: 'Masa dipilih', rq_reason: 'Sebab',
-    rq_reason_ph: 'Contoh: mesyuarat jabatan pada waktu ini',
-    rq_send: 'Hantar permintaan', rq_sent: 'Permintaan dihantar.', rq_mine: 'Permintaan saya',
-    rq_same: 'Pilih slot yang berbeza.', rq_noclass: 'Anda tiada kelas dalam jadual ini.',
-    rq_need_reason: 'Sila isi sebab.',
-    ppl_title: 'Pengguna', set_title: 'Tetapan sistem', set_tier: 'Jenis institusi',
-    set_self: 'Benarkan pendaftaran sendiri', set_domain: 'Tetapkan peranan ikut domain e-mel',
-    set_dom_student: 'Domain pelajar', set_dom_teacher: 'Domain guru', saved: 'Disimpan.',
-    add: 'Tambah', remove: 'Buang', role: 'Peranan', teacher_acc: 'Guru dalam jadual',
-    err_dup: 'Pengguna ini sudah ada.', err_nokey: 'Pilih guru dalam jadual untuk akaun ini dahulu.',
-});
-
-Object.assign(TRANSLATIONS.en, {
-    brand_tag: 'Academic & staff portal',
-    brand_sub: 'Smart timetable system',
-    brand_note: 'Manage sessions, prevent teacher and room clashes, and print schedules in one place.',
-    welcome: 'Welcome back',
-    welcome_sub: 'Sign in to open your timetable.',
-    login: 'Log in', register: 'Register', fullname: 'Full name',
-    id_label: 'Email or ID', id_ph: 'name@institution.edu or ID',
-    pw: 'Password', pw_ph: 'Enter your password', pw_ph_new: 'At least 6 characters',
-    show: 'Show', hide: 'Hide', open: 'Open timetable', create: 'Create account', logout: 'Log out',
-    err_login: 'Email/ID or password is incorrect.',
-    err_pending: 'Your account is waiting for admin approval.',
-    err_short: 'Password must be at least 6 characters.',
-    err_exists: 'This account already exists. Please log in.',
-    err_unlisted: 'This email/ID is not on the list. Ask your admin to add it.',
-    err_fields: 'Enter an email/ID and a name.',
-    ok_pending: 'Account created. An admin must approve it before you can log in.',
-    tab_board: 'Timetable', tab_requests: 'Requests', tab_people: 'People & settings',
-    req_title: 'Timetable change requests', req_none: 'No requests yet.',
-    approve: 'Approve', reject: 'Reject',
-    st_pending: 'Pending', st_approved: 'Approved', st_rejected: 'Rejected', st_invited: 'Invited', st_active: 'Active',
-    req_approved: 'Request approved. Timetable updated.',
-    req_rejected: 'Request rejected.',
-    err_gone: 'The original class is no longer on the timetable.',
-    err_context: 'Open the matching timetable (type, option, week) first.',
-    rq_title: 'Request a timetable change', rq_class: 'Class to move',
-    rq_day: 'Preferred day', rq_time: 'Preferred time', rq_reason: 'Reason',
-    rq_reason_ph: 'e.g. Department meeting at this time',
-    rq_send: 'Send request', rq_sent: 'Request sent.', rq_mine: 'My requests',
-    rq_same: 'Pick a different slot.', rq_noclass: 'You have no classes on this timetable.',
-    rq_need_reason: 'Please give a reason.',
-    ppl_title: 'People', set_title: 'System settings', set_tier: 'Institution type',
-    set_self: 'Allow self-registration', set_domain: 'Assign roles by email domain',
-    set_dom_student: 'Student domain', set_dom_teacher: 'Teacher domain', saved: 'Saved.',
-    add: 'Add', remove: 'Remove', role: 'Role', teacher_acc: 'Teacher in timetable',
-    err_dup: 'This person already exists.', err_nokey: 'Pick the teacher in the timetable for this account first.',
-});
-
-
 /* ==========================================================================
    4. STATE & STORAGE
    ========================================================================== */
@@ -365,23 +300,18 @@ const STATE_KEY = 'sjw:state';
 const GRIDS_KEY = 'sjw:grids';
 
 const state = {
-    tier: 'smk',                // set once by the admin (People & settings)
+    tier: 'smk',
     lang: 'bm',
     week: 'mf',                 // 'mf' = Mon–Fri, 'st' = Sun–Thu
     jumaat: 'sb',               // 'sb' = Sabah/Sarawak, 'sm' = Semenanjung
     stream: 'sn',               // SMK Sesi Pagi stream: 'sn' science, 'sa' arts
+    user: '',
     subSelection: {},           // { tier: selected sub key }
+    teacherPick: {},            // { tier: selected teacher key }
     reliefList: [],             // Guru Ganti assignments
     notices: [],                // university replacement / room notices
     roomOverrides: {},          // { subjectId: new room }
     reliefCount: { a: 3, b: 5, c: 1, d: 2, e: 4, f: 0, g: 2, h: 1, i: 3 },   // relief given this month
-
-    session: '',                // id of the signed-in user
-    users: [],                  // { id, name, role, teacherKey?, password?, status }
-    requests: [],               // teacher change requests
-    selfRegister: true,         // allow the Register tab
-    domains: { on: false, student: 'student.institution.edu', teacher: 'institution.edu' },
-    adminTab: 'board',
     ...readJSON(STATE_KEY, {}),
 };
 
@@ -397,9 +327,6 @@ const t = key => TRANSLATIONS[state.lang][key] || key;
 function applyTranslations() {
     document.querySelectorAll('[data-i18n]').forEach(element => {
         element.textContent = t(element.dataset.i18n);
-    });
-    document.querySelectorAll('[data-i18n-ph]').forEach(element => {
-        element.placeholder = t(element.dataset.i18nPh);
     });
 }
 
@@ -687,20 +614,33 @@ function showToast(message, isError = false) {
 }
 
 function renderNav() {
-    const user = currentUser();
+    const links = [
+        ['index', 'index.html', 'home'],
+        ['admin', 'adminview.html', 'admin'],
+        ['teacher', 'teacherview.html', 'teacher'],
+        ['student', 'studentview.html', 'student'],
+    ];
+    const currentPage = document.body.dataset.page;
+    const tierOptions = Object.entries(TIER_CONFIG).map(([key, tier]) => [key, tier.name]);
 
     $('nav').innerHTML = `
-        <b class="logo">${APP_NAME}</b>
+        <b class="logo">⏱ SPJW</b>
+        ${links.map(([page, href, key]) =>
+            `<a class="${page === currentPage ? 'active' : ''}" href="${href}" data-i18n="${key}"></a>`).join('')}
         <span class="spacer"></span>
-        <span class="badge">${esc(user.name)}</span>
-        <button class="btn" id="langBtn"></button>
-        <button class="btn" id="logoutBtn" data-i18n="logout"></button>`;
+        ${state.user ? `<span class="badge">${state.user}</span>` : ''}
+        <select id="tierSelect">${buildOptions(tierOptions)}</select>
+        <button class="btn" id="langBtn">${state.lang === 'bm' ? 'EN' : 'BM'}</button>`;
 
-    bindLangButton();
-    $('logoutBtn').onclick = () => {
-        state.session = '';
+    bindSelect('tierSelect', state.tier, value => {
+        state.tier = value;
         saveState();
-        location.href = 'index.html';
+        refresh();
+    });
+    $('langBtn').onclick = () => {
+        state.lang = state.lang === 'bm' ? 'en' : 'bm';
+        saveState();
+        refresh();
     };
 }
 
@@ -714,66 +654,62 @@ function countUp(element, target) {
     }, 30);
 }
 
+/** 3D tilt on hover for `.tilt` cards. */
+function enableTilt() {
+    document.querySelectorAll('.tilt').forEach(card => {
+        card.onmousemove = event => {
+            const box = card.getBoundingClientRect();
+            const x = (event.clientX - box.left) / box.width - 0.5;
+            const y = (event.clientY - box.top) / box.height - 0.5;
+
+            card.style.setProperty('--ry', x * 10 + 'deg');
+            card.style.setProperty('--rx', -y * 10 + 'deg');
+        };
+        card.onmouseleave = () => {
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+        };
+    });
+}
+
 
 /* ==========================================================================
    8. PAGES
    ========================================================================== */
 
-/* ---------- index.html: sign in / register (role comes from the account) ---------- */
+/* ---------- index.html ---------- */
 function initIndexPage() {
-    const user = currentUser();
-    if (user) return location.replace(ROLE_HOME[user.role]);
-
-    let mode = 'login';
-
-    function showMessage(text, isError = true) {
-        $('authMsg').textContent = text;
-        $('authMsg').className = 'msg' + (isError ? ' error' : '');
-        $('authMsg').hidden = false;
-    }
-
-    function setMode(next) {
-        mode = next;
-        document.querySelectorAll('[data-mode]').forEach(button =>
-            button.classList.toggle('active', button.dataset.mode === mode));
-        $('nameField').hidden = mode === 'login';
-        $('submitBtn').dataset.i18n = mode === 'login' ? 'open' : 'create';
-        $('password').dataset.i18nPh = mode === 'login' ? 'pw_ph' : 'pw_ph_new';
-        $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-        $('authMsg').hidden = true;
-        applyTranslations();
-    }
-
-    bindLangButton();
-    $('modeTabs').hidden = !state.selfRegister;
-    $('modeTabs').onclick = event => {
-        const button = event.target.closest('[data-mode]');
-        if (button) setMode(button.dataset.mode);
+    const renderTierButtons = () => {
+        $('tiers').innerHTML = Object.entries(TIER_CONFIG).map(([key, tier]) =>
+            `<button class="tier-btn ${key === state.tier ? 'active' : ''}" data-tier="${key}">${tier.name}</button>`
+        ).join('');
     };
 
-    $('pwToggle').onclick = () => {
-        const hidden = $('password').type === 'password';
-        $('password').type = hidden ? 'text' : 'password';
-        $('pwToggle').dataset.i18n = hidden ? 'hide' : 'show';
-        applyTranslations();
-    };
+    renderTierButtons();
+    $('userName').value = state.user;
 
-    $('authForm').onsubmit = event => {
-        event.preventDefault();
+    $('tiers').onclick = event => {
+        const button = event.target.closest('.tier-btn');
+        if (!button) return;
 
-        const result = mode === 'login'
-            ? logIn($('loginId').value, $('password').value)
-            : register($('loginId').value, $('fullName').value.trim(), $('password').value);
-
-        if (result.error) return showMessage(t(result.error));
-        if (result.user.status === 'pending') {
-            setMode('login');
-            return showMessage(t('ok_pending'), false);
-        }
-
-        state.session = result.user.id;
+        state.tier = button.dataset.tier;
         saveState();
-        location.href = ROLE_HOME[result.user.role];
+        refresh();
+    };
+
+    document.querySelectorAll('[data-go]').forEach(button => {
+        button.onclick = () => {
+            state.user = $('userName').value.trim();
+            saveState();
+            location.href = button.dataset.go;
+        };
+    });
+
+    // Cursor spotlight on the hero
+    const hero = document.querySelector('.hero');
+    hero.onmousemove = event => {
+        hero.style.setProperty('--mx', event.offsetX + 'px');
+        hero.style.setProperty('--my', event.offsetY + 'px');
     };
 }
 
@@ -943,17 +879,24 @@ function renderContextBar(config) {
 
 /* ---------- teacherview.html ---------- */
 function initTeacherPage() {
-    const user = currentUser();
-    const teacherId = user.teacherKey || '';
     const config = getConfig();
     const grid = getGrid();
-    const days = getDays();
-    const slots = buildSlots(config);
-    const periodLabel = (day, slot) => `${day} ${formatTime(slots[slot][0])}`;
+    const teacherIds = [...new Set(config.subjects.flatMap(
+        subject => [subject.teacher, subject.assistant].filter(Boolean)
+    ))];
+    const saved = state.teacherPick[state.tier];
+    const teacherId = teacherIds.includes(saved) ? saved : teacherIds[0];
+
+    $('teacherSelect').innerHTML = buildOptions(teacherIds.map(id => [id, TEACHERS[id]]));
+    bindSelect('teacherSelect', teacherId, value => {
+        state.teacherPick[state.tier] = value;
+        saveState();
+        refresh();
+    });
 
     $('title').textContent = getTitle(config);
     $('badge').textContent = config.label || config.name;
-    $('printHeader').textContent = `${TEACHERS[teacherId] || user.name} — ${getTitle(config)}`;
+    $('printHeader').textContent = `${TEACHERS[teacherId]} — ${getTitle(config)}`;
     $('printBtn').onclick = () => window.print();
 
     renderTimetable($('timetable'), { grid, teacher: teacherId });
@@ -969,7 +912,7 @@ function initTeacherPage() {
         .forEach(notice => messages.push('📢 ' + notice.text));
 
     $('banners').innerHTML = (messages.length ? messages : [t('noNotices')])
-        .map(message => `<div class="banner">${esc(message)}</div>`).join('');
+        .map(message => `<div class="banner">🔔 ${message}</div>`).join('');
 
     /* -- Weekly workload -- */
     const totalPeriods = Object.values(grid)
@@ -980,83 +923,6 @@ function initTeacherPage() {
 
     countUp($('workload'), totalPeriods);
     $('workloadUnit').textContent = `${t('load')} (${state.tier === 'uni' ? 'Jam Kredit' : t('periods')})`;
-
-    /* -- Change request form -- */
-    const mine = Object.entries(grid)
-        .filter(([, cell]) => cell.offset === 0)
-        .map(([key, cell]) => {
-            const [day, slot] = key.split('|');
-            return { day, slot: Number(slot), subject: findSubject(config, cell.subjectId) };
-        })
-        .filter(({ subject }) => subject.teacher === teacherId)
-        .sort((a, b) => days.indexOf(a.day) - days.indexOf(b.day) || a.slot - b.slot);
-
-    if (!mine.length) {
-        $('requestForm').innerHTML = `<p class="muted">${t('rq_noclass')}</p>`;
-    } else {
-        $('requestForm').innerHTML = `
-            <div class="row">
-                <label><span data-i18n="rq_class"></span>
-                    <select id="reqClass">${buildOptions(mine.map(item =>
-                        [`${item.day}|${item.slot}`, `${item.subject[state.lang]} · ${periodLabel(item.day, item.slot)}`]))}</select></label>
-                <label><span data-i18n="rq_day"></span>
-                    <select id="reqDay">${buildOptions(days.map(day => [day, day]))}</select></label>
-                <label><span data-i18n="rq_time"></span><select id="reqSlot"></select></label>
-            </div>
-            <div class="row">
-                <label class="grow"><span data-i18n="rq_reason"></span>
-                    <textarea id="reqReason" rows="2" data-i18n-ph="rq_reason_ph"></textarea></label>
-                <button class="btn primary" id="reqSend" data-i18n="rq_send"></button>
-            </div>`;
-
-        /** Only offer times that are not locked (recess, assembly, Friday prayer) on that day. */
-        const fillTimes = () => {
-            const day = $('reqDay').value;
-            $('reqSlot').innerHTML = buildOptions(slots
-                .map((slot, index) => [index, formatTime(slot[0])])
-                .filter(([index]) => !getLockReason(config, day, index, slots[index])));
-        };
-
-        $('reqDay').onchange = fillTimes;
-        fillTimes();
-
-        $('reqSend').onclick = () => {
-            const [fromDay, fromSlot] = $('reqClass').value.split('|');
-            const item = mine.find(entry => entry.day === fromDay && entry.slot === Number(fromSlot));
-            const toDay = $('reqDay').value;
-            const toSlot = Number($('reqSlot').value);
-            const reason = $('reqReason').value.trim();
-
-            if (toDay === fromDay && toSlot === item.slot) return showToast(t('rq_same'), true);
-            if (!reason) return showToast(t('rq_need_reason'), true);
-
-            state.requests.push({
-                id: Date.now(),
-                teacher: teacherId,
-                subjectId: item.subject.id,
-                label: item.subject[state.lang],
-                fromDay, fromSlot: item.slot, toDay, toSlot,
-                text: `${periodLabel(fromDay, item.slot)} → ${periodLabel(toDay, toSlot)}`,
-                reason,
-                status: 'pending',
-                gk: gridKey(),
-            });
-            saveState();
-            showToast(t('rq_sent'));
-            refresh();
-        };
-    }
-
-    /* -- My requests -- */
-    const own = state.requests.filter(request => request.teacher === teacherId).reverse();
-
-    $('myRequests').innerHTML = own.length
-        ? own.map(request => `
-            <div class="list-row">
-                <span><b>${esc(request.label)}</b><br><small>${esc(request.text)}</small></span>
-                <span class="status ${request.status}" data-i18n="st_${request.status}"></span>
-            </div>`).join('')
-        : `<p class="muted">${t('req_none')}</p>`;
 }
 
 
@@ -1326,345 +1192,35 @@ function renderUniversityNotices(config) {
 
 
 /* ==========================================================================
-   9b. ACCESS & REQUESTS
-   The role belongs to the account; nobody picks it. This is a front-end
-   prototype: accounts live in localStorage with plain-text passwords.
-   In Laravel use the users table, hashed passwords and gates/policies.
-   ========================================================================== */
-
-const APP_NAME = 'ChronoGrid';
-
-const ROLE_HOME = {
-    admin: 'adminview.html',
-    teacher: 'teacherview.html',
-    student: 'studentview.html',
-};
-
-/** Escape text before it goes into innerHTML. */
-const esc = text => String(text ?? '').replace(/[&<>"']/g,
-    char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-
-const normId = value => String(value).trim().toLowerCase();
-const currentUser = () => state.users.find(user => user.id === state.session);
-
-/** First run: one admin (created at setup) plus a demo teacher and student. */
-function seedUsers() {
-    if (state.users.length) return;
-
-    state.users = [
-        { id: 'admin@institution.edu', name: 'Admin', role: 'admin', password: 'admin123', status: 'active' },
-        { id: 'aminah@institution.edu', name: TEACHERS.a, role: 'teacher', teacherKey: 'a', password: 'teacher123', status: 'active' },
-        { id: 'student@institution.edu', name: 'Pelajar Contoh', role: 'student', password: 'student123', status: 'active' },
-    ];
-    saveState();
-}
-
-/** Keep each role on its own page. Returns false when it redirects. */
-function guard(page) {
-    if (page === 'index') return true;
-
-    const user = currentUser();
-    if (user && user.role === page) return true;
-
-    location.replace(user ? ROLE_HOME[user.role] : 'index.html');
-    return false;
-}
-
-function bindLangButton() {
-    $('langBtn').textContent = state.lang === 'bm' ? 'EN' : 'BM';
-    $('langBtn').onclick = () => {
-        state.lang = state.lang === 'bm' ? 'en' : 'bm';
-        saveState();
-        refresh();
-    };
-}
-
-function logIn(id, password) {
-    const user = state.users.find(entry => entry.id === normId(id));
-
-    if (!user || !user.password || user.password !== password) return { error: 'err_login' };
-    if (user.status === 'pending') return { error: 'err_pending' };
-    return { user };
-}
-
-/**
- * Register. The email/ID must already be on the admin's list, or match an
- * enabled domain rule. Admins can never be created this way; teachers who
- * join through a domain rule wait for approval.
- */
-function register(id, name, password) {
-    id = normId(id);
-
-    if (!id || !name) return { error: 'err_fields' };
-    if (password.length < 6) return { error: 'err_short' };
-
-    let user = state.users.find(entry => entry.id === id);
-
-    if (user) {
-        if (user.password) return { error: 'err_exists' };
-        user.password = password;                       // listed by the admin
-        user.name = name;
-    } else {
-        const domain = id.split('@')[1];
-        const rule = state.domains.on && (
-            domain === state.domains.student ? 'student'
-            : domain === state.domains.teacher ? 'teacher' : '');
-
-        if (!rule) return { error: 'err_unlisted' };
-
-        user = { id, name, role: rule, password, status: rule === 'teacher' ? 'pending' : 'active' };
-        state.users.push(user);
-    }
-    saveState();
-    return { user };
-}
-
-/** Move an approved request into the live timetable (checks clashes first). */
-function applyRequest(request) {
-    const config = getConfig();
-    const grid = getGrid();
-    const days = getDays();
-    const subject = findSubject(config, request.subjectId);
-    const original = grid[`${request.fromDay}|${request.fromSlot}`];
-
-    if (!subject || !original || original.subjectId !== request.subjectId || original.offset !== 0) {
-        return { error: 'err_gone' };
-    }
-
-    const backup = JSON.stringify(grid);
-
-    removeBlock(grid, request.fromDay, request.fromSlot);
-
-    const clash = findClash(config, grid, days, buildSlots(config), days.indexOf(request.toDay),
-                            request.toSlot, subject, getOtherGrid());
-
-    if (clash) {
-        grids[gridKey()] = JSON.parse(backup);          // put it back
-        return { error: 'clash_' + clash.type, who: clash.who };
-    }
-
-    placeBlock(grid, request.toDay, request.toSlot, subject);
-    saveGrids();
-    return {};
-}
-
-
-/* ---------- Admin: screen, tabs, requests, people ---------- */
-const ADMIN_TABS = ['board', 'requests', 'people'];
-
-function initAdminScreen() {
-    initAdminPage();
-    initAdminTabs();
-    renderRequests();
-    initPeoplePanel();
-}
-
-function initAdminTabs() {
-    const counts = {
-        requests: state.requests.filter(request => request.status === 'pending').length,
-        people: state.users.filter(user => user.status === 'pending').length,
-    };
-
-    $('adminTabs').innerHTML = ADMIN_TABS.map(tab => `
-        <button class="${tab === state.adminTab ? 'active' : ''}" data-tab="${tab}">
-            <span data-i18n="tab_${tab}"></span>${counts[tab] ? `<i class="dot">${counts[tab]}</i>` : ''}
-        </button>`).join('');
-
-    ADMIN_TABS.forEach(tab => { $('tab-' + tab).hidden = tab !== state.adminTab; });
-
-    $('adminTabs').onclick = event => {
-        const button = event.target.closest('[data-tab]');
-        if (!button) return;
-
-        state.adminTab = button.dataset.tab;
-        saveState();
-        initAdminTabs();
-        applyTranslations();
-    };
-}
-
-function renderRequests() {
-    const list = [...state.requests].reverse();
-
-    $('requestList').innerHTML = list.length ? list.map(request => `
-        <div class="list-row">
-            <span>
-                <b>${esc(request.label)}</b> · ${esc(TEACHERS[request.teacher] || request.teacher)}<br>
-                <small>${esc(request.text)}</small><br>
-                <small>${esc(request.reason)}</small>
-            </span>
-            ${request.status === 'pending'
-                ? `<button class="btn primary" data-act="approve" data-id="${request.id}" data-i18n="approve"></button>
-                   <button class="btn" data-act="reject" data-id="${request.id}" data-i18n="reject"></button>`
-                : `<span class="status ${request.status}" data-i18n="st_${request.status}"></span>`}
-        </div>`).join('') : `<p class="muted">${t('req_none')}</p>`;
-
-    $('requestList').onclick = event => {
-        const { act, id } = event.target.dataset;
-        if (!act) return;
-
-        const request = state.requests.find(item => item.id === Number(id));
-
-        if (act === 'approve') {
-            if (request.gk !== gridKey()) return showToast(t('err_context'), true);
-
-            const result = applyRequest(request);
-            if (result.error) return showToast(t(result.error) + (result.who ? ` (${result.who})` : ''), true);
-
-            request.status = 'approved';
-            showToast(t('req_approved'));
-        } else {
-            request.status = 'rejected';
-            showToast(t('req_rejected'));
-        }
-        saveState();
-        refresh();                                      // redraw timetable, badges and list
-    };
-}
-
-function initPeoplePanel() {
-    const tierOptions = Object.entries(TIER_CONFIG).map(([key, tier]) => [key, tier.name]);
-    const roleOptions = [['teacher', t('teacher')], ['student', t('student')], ['admin', t('admin')]];
-    const teacherOptions = Object.entries(TEACHERS);
-    const saveSetting = () => { saveState(); showToast(t('saved')); };
-
-    /* -- System settings -- */
-    $('settings').innerHTML = `
-        <div class="row">
-            <label><span data-i18n="set_tier"></span><select id="tierSelect">${buildOptions(tierOptions)}</select></label>
-            <label class="check"><input type="checkbox" id="selfReg" ${state.selfRegister ? 'checked' : ''}>
-                <span data-i18n="set_self"></span></label>
-            <label class="check"><input type="checkbox" id="domainOn" ${state.domains.on ? 'checked' : ''}>
-                <span data-i18n="set_domain"></span></label>
-        </div>
-        <div class="row">
-            <label><span data-i18n="set_dom_student"></span><input id="domStudent" value="${esc(state.domains.student)}"></label>
-            <label><span data-i18n="set_dom_teacher"></span><input id="domTeacher" value="${esc(state.domains.teacher)}"></label>
-        </div>`;
-
-    bindSelect('tierSelect', state.tier, value => {
-        state.tier = value;
-        saveState();
-        refresh();
-    });
-    $('selfReg').onchange = event => { state.selfRegister = event.target.checked; saveSetting(); };
-    $('domainOn').onchange = event => { state.domains.on = event.target.checked; saveSetting(); };
-    $('domStudent').onchange = event => { state.domains.student = normId(event.target.value).replace(/^@/, ''); saveSetting(); };
-    $('domTeacher').onchange = event => { state.domains.teacher = normId(event.target.value).replace(/^@/, ''); saveSetting(); };
-
-    /* -- Add a person to the list -- */
-    $('addUser').innerHTML = `
-        <div class="row">
-            <label><span data-i18n="id_label"></span><input id="newId"></label>
-            <label><span data-i18n="fullname"></span><input id="newName"></label>
-            <label><span data-i18n="role"></span><select id="newRole">${buildOptions(roleOptions)}</select></label>
-            <label id="newKeyWrap"><span data-i18n="teacher_acc"></span>
-                <select id="newKey">${buildOptions(teacherOptions)}</select></label>
-            <button class="btn primary" id="addBtn" data-i18n="add"></button>
-        </div>`;
-
-    const syncKeyField = () => { $('newKeyWrap').hidden = $('newRole').value !== 'teacher'; };
-
-    $('newRole').onchange = syncKeyField;
-    syncKeyField();
-
-    $('addBtn').onclick = () => {
-        const id = normId($('newId').value);
-        const name = $('newName').value.trim();
-        const role = $('newRole').value;
-
-        if (!id || !name) return showToast(t('err_fields'), true);
-        if (state.users.some(user => user.id === id)) return showToast(t('err_dup'), true);
-
-        state.users.push({ id, name, role, status: 'active', ...(role === 'teacher' && { teacherKey: $('newKey').value }) });
-        saveState();
-        $('newId').value = '';
-        $('newName').value = '';
-        renderUsers();
-    };
-
-    /* -- People list -- */
-    function renderUsers() {
-        const me = currentUser();
-
-        $('userList').innerHTML = state.users.map((user, index) => {
-            const status = user.status === 'pending' ? 'pending' : user.password ? 'active' : 'invited';
-            const isMe = user.id === me.id;
-
-            return `
-                <div class="list-row">
-                    <span><b>${esc(user.name)}</b><br><small>${esc(user.id)}</small></span>
-                    <select data-index="${index}" data-field="role" ${isMe ? 'disabled' : ''}>${buildOptions(roleOptions)}</select>
-                    ${user.role === 'teacher'
-                        ? `<select data-index="${index}" data-field="teacherKey">${buildOptions([['', '—'], ...teacherOptions])}</select>` : ''}
-                    <span class="status ${status}" data-i18n="st_${status}"></span>
-                    ${user.status === 'pending'
-                        ? `<button class="btn primary" data-act="approve" data-index="${index}" data-i18n="approve"></button>` : ''}
-                    ${isMe ? '' : `<button class="btn" data-act="remove" data-index="${index}" data-i18n="remove"></button>`}
-                </div>`;
-        }).join('');
-
-        $('userList').querySelectorAll('select').forEach(select => {
-            select.value = state.users[select.dataset.index][select.dataset.field] || '';
-        });
-        initAdminTabs();
-        applyTranslations();
-    }
-
-    $('userList').onchange = event => {
-        const { index, field } = event.target.dataset;
-        if (field === undefined) return;
-
-        state.users[index][field] = event.target.value;
-        saveState();
-        renderUsers();
-    };
-
-    $('userList').onclick = event => {
-        const { act, index } = event.target.dataset;
-        if (!act) return;
-
-        const user = state.users[index];
-
-        if (act === 'approve') {
-            if (user.role === 'teacher' && !user.teacherKey) return showToast(t('err_nokey'), true);
-            user.status = 'active';
-        } else {
-            state.users.splice(index, 1);
-        }
-        saveState();
-        renderUsers();
-    };
-
-    renderUsers();
-}
-
-
-/* ==========================================================================
    10. BOOT
    ========================================================================== */
 
 const PAGES = {
     index: initIndexPage,
-    admin: initAdminScreen,
+    admin: initAdminPage,
     teacher: initTeacherPage,
     student: initStudentPage,
 };
 
-/** Check the signed-in role, then build the page. */
+/** Apply the theme for the active tier / session, then build the page. */
 function boot() {
-    seedUsers();
+    const config = getConfig();
+    const theme = state.tier === 'smk' ? config.key : state.tier;
+    const switching = document.body.classList.contains('switching');
 
-    const page = document.body.dataset.page;
-    if (!guard(page)) return;
+    document.body.className = (switching ? 'switching ' : '') + 'th-' + theme;
 
-    if (page !== 'index') renderNav();
-    PAGES[page]();
+    renderNav();
+    PAGES[document.body.dataset.page]();
     applyTranslations();
+    enableTilt();
 }
 
-/** Re-render in place (used when language, tier or options change). */
+/** Re-render in place with a short fade (used when tier / language / options change). */
 function refresh() {
+    document.body.classList.remove('switching');
+    void document.body.offsetWidth;                 // restart the CSS animation
+    document.body.classList.add('switching');
     boot();
 }
 
