@@ -5,6 +5,7 @@
    3. Navigation               7. Timetable grid
    4. Components               8. Teacher / student views
                                9. Animations, responsive, print
+                               10. profile, settings
    ========================================================================== */
 
 
@@ -719,4 +720,133 @@ input {
         --line: #ccc;
         --muted: #555;
     }
+}
+  /* ---------- 10. profile settings withd dropdown function---------- */
+.profile-menu {
+  position: relative;
+  margin-left: auto; /* it'll Pushto the top right */
+}
+.profile-trigger{
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.profile-trigger:hover {
+  background: var(--accent); 
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.dropdown{
+     position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  display: none;
+  min-width: 190px;
+  padding: 0.4rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+.profile-menu.open .dropdown,
+.profile-menu:focus-within .dropdown {
+    display: grid;
+    gap:0.2rem;
+    animation: pop 0.2s both;
+}
+.dropdown a, 
+.dropdown button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.dropdown a:hover,
+.dropdown button:hover {
+    background: var(--cell);
+  color: var(--accent);
+}  
+.dropdown button.danger,
+.btn.danger {
+  color: #e5484d;
+}
+.dropdown button.danger:hover  {
+  background: rgba(229, 72, 77, 0.12);
+}
+.btn.danger{
+    border-color: #e5484d;
+}
+.btn.danger:hover {
+  background: #e5484d;
+  color: #fff;
+}
+
+/* Double-step logout modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.open {
+  display: grid;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 380px;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  animation: pop 0.25s both;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+}
+
+@media print {
+  .profile-menu,
+  .modal-backdrop {
+    display: none !important;
+  }
 }
