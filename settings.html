@@ -1,29 +1,40 @@
 <!DOCTYPE html>
 <html lang="ms">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tetapan — SPJW</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetapan — SPJW</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body data-page="settings">
-  <nav class="nav" id="nav"></nav>
 
-  <main class="wrap narrow">
-    <div class="card">
-      <h3 data-i18n="settings">Tetapan</h3>
+    <!-- [BLADE: layouts/app.blade.php] -->
+    <header id="nav" class="nav"></header>
 
-      <label class="label" data-i18n="pick">Peringkat institusi</label>
-      <select id="settingTier"></select>
+    <!-- [BLADE: @section('content')] -->
+    <main class="wrap narrow">
 
-      <label class="label">Bahasa / Language</label>
-      <select id="settingLang">
-        <option value="bm">Bahasa Melayu</option>
-        <option value="en">English</option>
-      </select>
-    </div>
-  </main>
+        <div class="card">
+            <h3 data-i18n="settings">Tetapan</h3>
 
-  <script src="app.js"></script>
+            <label class="label" for="settingTier" data-i18n="pick">Peringkat institusi</label>
+            <select id="settingTier"></select>
+
+            <label class="label" for="settingLang" data-i18n="language">Bahasa</label>
+            <select id="settingLang">
+                <option value="bm">Bahasa Melayu</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+
+    </main>
+
+    <script src="app.js"></script>
 </body>
+
 </html>
