@@ -8,7 +8,7 @@
    5.  Config accessors
    6.  Scheduling engine  (slots, locked cells, clash detection, auto-fill)
    7.  Rendering          (timetable grid, navigation, toast)
-   8.  Pages              (index, admin, teacher, student, profile, settings)
+   8.  Pages              (index, admin, teacher, student, profile, settings, login)
    9.  Relief / replacement panel
    10. Boot
    ========================================================================== */
@@ -233,7 +233,23 @@ const TRANSLATIONS = {
         logoutTitle: 'Pengesahan Log Keluar', 
         logoutConfirm: 'Adakah anda pasti mahu log keluar? (Are you sure you want to logout?)',
         cancel: 'Batal', yesLogout: 'Ya, Log Keluar',
-        save: 'Simpan', saved: 'Disimpan!', language: 'Bahasa',
+        save: 'Simpan', saved: 'Disimpan!', language: 'Bahasa', guest: 'Tetamu',
+        login: 'Log Masuk', tabRegister: 'Daftar',
+        loginBadge: 'PORTAL AKADEMIK & STAF',
+        loginSubtitle: 'Sistem Pengurusan Jadual Waktu',
+        loginFooter: 'Urus sesi, elak pertembungan bilik dan eksport jadual di satu tempat.',
+        welcome: 'Selamat kembali', welcomeSub: 'Log masuk untuk mengakses ruang kerja jadual waktu anda.',
+        joinTitle: 'Cipta akaun anda', joinSub: 'Daftar untuk mula mengurus jadual waktu.',
+        fullName: 'Nama Penuh', email: 'Alamat E-mel', password: 'Kata Laluan', confirmPw: 'Sahkan Kata Laluan',
+        show: 'Tunjuk', hide: 'Sembunyi',
+        submitLogin: 'Buka Jadual Waktu', submitRegister: 'Cipta Akaun',
+        switchToRegisterPrompt: 'Baru dengan sistem ini?', switchToRegisterLink: 'Cipta akaun',
+        switchToLoginPrompt: 'Sudah ada akaun?', switchToLoginLink: 'Log masuk',
+        demoHint: 'Akaun demo: demo@spjw.my / demo1234',
+        errFields: 'Sila isi semua ruangan.', errEmail: 'Alamat e-mel tidak sah.',
+        errShort: 'Kata laluan mesti sekurang-kurangnya 6 aksara.', errMismatch: 'Kata laluan tidak sepadan.',
+        errExists: 'E-mel ini sudah didaftarkan.', errBad: 'E-mel atau kata laluan salah.',
+        okWelcome: 'Selamat datang, ',
         logoutFinalTitle: 'Pengesahan Akhir',
         logoutFinalConfirm: 'Anda akan dikembalikan ke halaman utama dan perlu memasukkan nama semula. Teruskan?',
         logoutNow: 'Log Keluar Sekarang',
@@ -276,7 +292,23 @@ const TRANSLATIONS = {
         logoutTitle: 'Confirm Logout',
         logoutConfirm: 'Are you sure you want to logout?',
         cancel: 'Cancel', yesLogout: 'Yes, Logout',
-        save: 'Save', saved: 'Saved!', language: 'Language',
+        save: 'Save', saved: 'Saved!', language: 'Language', guest: 'Guest',
+        login: 'Log In', tabRegister: 'Register',
+        loginBadge: 'ACADEMIC & STAFF PORTAL',
+        loginSubtitle: 'Smart Class & Room Scheduling System',
+        loginFooter: 'Manage sessions, prevent room clashes, and export schedules in one place.',
+        welcome: 'Welcome back', welcomeSub: 'Sign in to access your timetable workspace.',
+        joinTitle: 'Create your account', joinSub: 'Register to start managing timetables.',
+        fullName: 'Full Name', email: 'Email Address', password: 'Password', confirmPw: 'Confirm Password',
+        show: 'Show', hide: 'Hide',
+        submitLogin: 'Open Timetable', submitRegister: 'Create Account',
+        switchToRegisterPrompt: 'New to the timetable system?', switchToRegisterLink: 'Create an account',
+        switchToLoginPrompt: 'Already have an account?', switchToLoginLink: 'Log in',
+        demoHint: 'Demo account: demo@spjw.my / demo1234',
+        errFields: 'Please fill in all fields.', errEmail: 'Enter a valid email address.',
+        errShort: 'Password must be at least 6 characters.', errMismatch: 'Passwords do not match.',
+        errExists: 'This email is already registered.', errBad: 'Incorrect email or password.',
+        okWelcome: 'Welcome, ',
         logoutFinalTitle: 'Final Confirmation',
         logoutFinalConfirm: 'You will be returned to the home page and need to enter your name again. Continue?',
         logoutNow: 'Logout Now',
@@ -647,18 +679,19 @@ function renderNav() {
         ${links.map(([page, href, key]) =>
             `<a class="${page === currentPage ? 'active' : ''}" href="${href}" data-i18n="${key}"></a>`).join('')}
         <span class="spacer"></span>
-        ${state.user ? `
-            <div class="profile-menu" id="profileMenu">
-                <button class="profile-trigger" id="profileBtn" aria-haspopup="true">
-                    <span class="avatar" id="navAvatar"></span>
-                    <span id="navUserName"></span> ▾
-                </button>
-                <div class="dropdown">
-                    <a href="profile.html" data-i18n="profile"></a>
-                    <a href="settings.html" data-i18n="settings"></a>
-                    <button class="danger" id="logoutBtn" data-i18n="logout"></button>
-                </div>
-            </div>` : ''}
+        <div class="profile-menu" id="profileMenu">
+            <button class="profile-trigger" id="profileBtn" aria-haspopup="true">
+                <span class="avatar" id="navAvatar"></span>
+                <span id="navUserName"></span> ▾
+            </button>
+            <div class="dropdown">
+                <a href="profile.html" data-i18n="profile"></a>
+                <a href="settings.html" data-i18n="settings"></a>
+                ${state.user
+                    ? '<button class="danger" id="logoutBtn" data-i18n="logout"></button>'
+                    : '<a href="login.html" data-i18n="login"></a>'}
+            </div>
+        </div>
         <select id="tierSelect">${buildOptions(tierOptions)}</select>
         <button class="btn" id="langBtn">${state.lang === 'bm' ? 'EN' : 'BM'}</button>`;
 
@@ -673,21 +706,19 @@ function renderNav() {
         refresh();
     };
 
-    /* Profile menu (only when someone is "logged in") */
-    if (state.user) {
-        $('navUserName').textContent = state.user;          // textContent keeps odd characters safe
-        $('navAvatar').textContent = state.user.charAt(0).toUpperCase();
+    /* Profile menu: always visible ("Guest" until a name is saved) */
+    $('navUserName').textContent = state.user || t('guest');    // textContent keeps odd characters safe
+    $('navAvatar').textContent = state.user ? state.user.charAt(0).toUpperCase() : '👤';
 
-        $('profileBtn').onclick = event => {
-            event.stopPropagation();
-            const menu = $('profileMenu');
-            const willOpen = !menu.classList.contains('open');
+    $('profileBtn').onclick = event => {
+        event.stopPropagation();
+        const menu = $('profileMenu');
+        const willOpen = !menu.classList.contains('open');
 
-            menu.classList.toggle('open', willOpen);
-            if (!willOpen) event.currentTarget.blur();      // :focus-within would keep it open
-        };
-        $('logoutBtn').onclick = showLogoutDialog;
-    }
+        menu.classList.toggle('open', willOpen);
+        if (!willOpen) event.currentTarget.blur();          // :focus-within would keep it open
+    };
+    if (state.user) $('logoutBtn').onclick = showLogoutDialog;
 
     // Clicking anywhere else closes the menu
     document.onclick = () => {
@@ -1126,6 +1157,130 @@ function initStudentPage() {
 }
 
 
+/* ---------- login.html ---------- */
+const ACCOUNTS_KEY = 'sjw:accounts';
+const DEMO_ACCOUNT = { email: 'demo@spjw.my', name: 'Cikgu Demo', password: 'demo1234' };
+
+/**
+ * DEMO ONLY: accounts live in this browser's localStorage, so this is not real
+ * security. In Laravel, replace it with the framework's auth (hashed passwords
+ * in the database, sessions, CSRF).
+ */
+async function hashPassword(text) {
+    if (window.crypto && window.crypto.subtle) {
+        const bytes = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+    return [...text].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) | 0, 7).toString(16);
+}
+
+function initLoginPage() {
+    let mode = 'login';                                         // 'login' | 'register'
+    const getAccounts = () => readJSON(ACCOUNTS_KEY, []);
+    const isEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+    function showAlert(message, type = 'error') {
+        $('alertBox').textContent = message;
+        $('alertBox').className = 'alert ' + type;
+    }
+
+    function setMode(newMode) {
+        const isRegister = newMode === 'register';
+
+        mode = newMode;
+        $('tabLogin').classList.toggle('active', !isRegister);
+        $('tabRegister').classList.toggle('active', isRegister);
+        $('nameGroup').classList.toggle('hidden', !isRegister);
+        $('confirmGroup').classList.toggle('hidden', !isRegister);
+
+        $('formTitle').textContent = t(isRegister ? 'joinTitle' : 'welcome');
+        $('formSubtitle').textContent = t(isRegister ? 'joinSub' : 'welcomeSub');
+        $('submitBtn').textContent = t(isRegister ? 'submitRegister' : 'submitLogin');
+        $('switchPrompt').textContent = t(isRegister ? 'switchToLoginPrompt' : 'switchToRegisterPrompt');
+        $('switchLink').textContent = t(isRegister ? 'switchToLoginLink' : 'switchToRegisterLink');
+        $('password').autocomplete = isRegister ? 'new-password' : 'current-password';
+        $('alertBox').className = 'alert hidden';
+    }
+
+    /** Save the session name, show a welcome message, then go to the launcher. */
+    function finishLogin(name, email) {
+        state.user = name;
+        state.email = email;
+        saveState();
+        renderNav();
+        applyTranslations();
+        showAlert(t('okWelcome') + name, 'success');
+        setTimeout(() => { location.href = 'index.html'; }, 700);
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+        $('alertBox').className = 'alert hidden';
+
+        const email = $('email').value.trim().toLowerCase();
+        const password = $('password').value;
+
+        if (!email || !password) return showAlert(t('errFields'));
+        if (!isEmail(email)) return showAlert(t('errEmail'));
+
+        $('submitBtn').disabled = true;
+        try {
+            if (mode === 'register') await register(email, password);
+            else await login(email, password);
+        } finally {
+            $('submitBtn').disabled = false;
+        }
+    }
+
+    async function register(email, password) {
+        const name = $('fullName').value.trim();
+
+        if (!name) return showAlert(t('errFields'));
+        if (password.length < 6) return showAlert(t('errShort'));
+        if (password !== $('confirmPassword').value) return showAlert(t('errMismatch'));
+
+        const taken = email === DEMO_ACCOUNT.email || getAccounts().some(account => account.email === email);
+        if (taken) return showAlert(t('errExists'));
+
+        const account = { email, name, hash: await hashPassword(password) };   // never store the plain password
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...getAccounts(), account]));
+        finishLogin(name, email);
+    }
+
+    async function login(email, password) {
+        let match = null;
+
+        if (email === DEMO_ACCOUNT.email && password === DEMO_ACCOUNT.password) {
+            match = DEMO_ACCOUNT;
+        } else {
+            const saved = getAccounts().find(account => account.email === email);
+            if (saved && saved.hash === await hashPassword(password)) match = saved;
+        }
+
+        if (!match) return showAlert(t('errBad'));
+        finishLogin(match.name, email);
+    }
+
+    /* -- Events -- */
+    $('tabLogin').onclick = () => setMode('login');
+    $('tabRegister').onclick = () => setMode('register');
+    $('switchLink').onclick = event => {
+        event.preventDefault();
+        setMode(mode === 'login' ? 'register' : 'login');
+    };
+    $('togglePassword').onclick = () => {
+        const wasHidden = $('password').type === 'password';
+
+        $('password').type = wasHidden ? 'text' : 'password';
+        $('togglePassword').textContent = t(wasHidden ? 'hide' : 'show');
+    };
+    $('authForm').onsubmit = handleSubmit;
+
+    $('togglePassword').textContent = t('show');
+    setMode('login');
+}
+
+
 /* ---------- profile.html ---------- */
 function initProfilePage() {
     const save = () => {
@@ -1330,6 +1485,7 @@ const PAGES = {
     student: initStudentPage,
     profile: initProfilePage,
     settings: initSettingsPage,
+    login: initLoginPage,
 };
 
 /** Apply the theme for the active tier / session, then build the page. */
