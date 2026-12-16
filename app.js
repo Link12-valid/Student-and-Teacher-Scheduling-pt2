@@ -245,11 +245,14 @@ const TRANSLATIONS = {
         submitLogin: 'Buka Jadual Waktu', submitRegister: 'Cipta Akaun',
         switchToRegisterPrompt: 'Baru dengan sistem ini?', switchToRegisterLink: 'Cipta akaun',
         switchToLoginPrompt: 'Sudah ada akaun?', switchToLoginLink: 'Log masuk',
-        demoHint: 'Akaun demo: demo@spjw.my / demo1234',
+        demoHint: 'Akaun demo (kata laluan demo1234): admin@spjw.my · teacher@spjw.my · student@spjw.my',
         errFields: 'Sila isi semua ruangan.', errEmail: 'Alamat e-mel tidak sah.',
         errShort: 'Kata laluan mesti sekurang-kurangnya 6 aksara.', errMismatch: 'Kata laluan tidak sepadan.',
         errExists: 'E-mel ini sudah didaftarkan.', errBad: 'E-mel atau kata laluan salah.',
         okWelcome: 'Selamat datang, ',
+        roleLabel: 'Saya ialah',
+        loginRequired: 'Log masuk untuk mengakses jadual waktu.',
+        errAccess: 'Anda tidak mempunyai akses ke halaman itu.',
         logoutFinalTitle: 'Pengesahan Akhir',
         logoutFinalConfirm: 'Anda akan dikembalikan ke halaman utama dan perlu memasukkan nama semula. Teruskan?',
         logoutNow: 'Log Keluar Sekarang',
@@ -304,11 +307,14 @@ const TRANSLATIONS = {
         submitLogin: 'Open Timetable', submitRegister: 'Create Account',
         switchToRegisterPrompt: 'New to the timetable system?', switchToRegisterLink: 'Create an account',
         switchToLoginPrompt: 'Already have an account?', switchToLoginLink: 'Log in',
-        demoHint: 'Demo account: demo@spjw.my / demo1234',
+        demoHint: 'Demo accounts (password demo1234): admin@spjw.my · teacher@spjw.my · student@spjw.my',
         errFields: 'Please fill in all fields.', errEmail: 'Enter a valid email address.',
         errShort: 'Password must be at least 6 characters.', errMismatch: 'Passwords do not match.',
         errExists: 'This email is already registered.', errBad: 'Incorrect email or password.',
         okWelcome: 'Welcome, ',
+        roleLabel: 'I am a',
+        loginRequired: 'Log in to access the timetables.',
+        errAccess: "You don't have access to that page.",
         logoutFinalTitle: 'Final Confirmation',
         logoutFinalConfirm: 'You will be returned to the home page and need to enter your name again. Continue?',
         logoutNow: 'Logout Now',
@@ -357,6 +363,8 @@ const state = {
     jumaat: 'sb',               // 'sb' = Sabah/Sarawak, 'sm' = Semenanjung
     stream: 'sn',               // SMK Sesi Pagi stream: 'sn' science, 'sa' arts
     user: '',
+    email: '',
+    role: '',                   // 'admin' | 'teacher' | 'student' ('' = guest)
     subSelection: {},           // { tier: selected sub key }
     teacherPick: {},            // { tier: selected teacher key }
     reliefList: [],             // Guru Ganti assignments
@@ -365,6 +373,9 @@ const state = {
     reliefCount: { a: 3, b: 5, c: 1, d: 2, e: 4, f: 0, g: 2, h: 1, i: 3 },   // relief given this month
     ...readJSON(STATE_KEY, {}),
 };
+
+// Sessions saved before roles existed are treated as logged out
+if (!state.role) state.user = '';
 
 /** All saved timetables, keyed by tier / sub / week / stream. */
 const grids = readJSON(GRIDS_KEY, {});
@@ -379,6 +390,39 @@ function applyTranslations() {
     document.querySelectorAll('[data-i18n]').forEach(element => {
         element.textContent = t(element.dataset.i18n);
     });
+}
+
+
+/* ==========================================================================
+   4b. ACCESS CONTROL
+   ==========================================================================
+   Which roles may open which page.  Pages not listed here (index, login,
+   settings) are public.  Client-side only: it keeps honest users on their own
+   pages, but it can be bypassed. In Laravel, enforce this with auth/role
+   middleware on the server. */
+
+const PAGE_ACCESS = {
+    admin:   ['admin'],
+    teacher: ['admin', 'teacher'],
+    student: ['admin', 'student'],
+    profile: ['admin', 'teacher', 'student'],
+};
+
+/** Where each role lands after logging in. */
+const ROLE_HOME = {
+    admin: 'adminview.html',
+    teacher: 'teacherview.html',
+    student: 'studentview.html',
+};
+
+/** Returns false (and redirects) when the current page is off-limits. */
+function enforceAccess() {
+    const allowed = PAGE_ACCESS[document.body.dataset.page];
+
+    if (!allowed || allowed.includes(state.role)) return true;
+
+    location.replace(state.role ? 'index.html?denied=1' : 'login.html');
+    return false;
 }
 
 
@@ -670,7 +714,7 @@ function renderNav() {
         ['admin', 'adminview.html', 'admin'],
         ['teacher', 'teacherview.html', 'teacher'],
         ['student', 'studentview.html', 'student'],
-    ];
+    ].filter(([page]) => !PAGE_ACCESS[page] || PAGE_ACCESS[page].includes(state.role));
     const currentPage = document.body.dataset.page;
     const tierOptions = Object.entries(TIER_CONFIG).map(([key, tier]) => [key, tier.name]);
 
@@ -733,6 +777,8 @@ function renderNav() {
 /** Clear the saved name and return to the landing page. */
 function logout() {
     state.user = '';
+    state.email = '';
+    state.role = '';
     saveState();
     location.href = 'index.html';
 }
@@ -810,14 +856,12 @@ function enableTilt() {
 
 /* ---------- index.html ---------- */
 function initIndexPage() {
-    const renderTierButtons = () => {
-        $('tiers').innerHTML = Object.entries(TIER_CONFIG).map(([key, tier]) =>
-            `<button class="tier-btn ${key === state.tier ? 'active' : ''}" data-tier="${key}">${tier.name}</button>`
-        ).join('');
-    };
+    const pages = [['admin', 'adminview.html'], ['teacher', 'teacherview.html'], ['student', 'studentview.html']];
 
-    renderTierButtons();
-    $('userName').value = state.user;
+    /* -- Tier launcher -- */
+    $('tiers').innerHTML = Object.entries(TIER_CONFIG).map(([key, tier]) =>
+        `<button class="tier-btn ${key === state.tier ? 'active' : ''}" data-tier="${key}">${tier.name}</button>`
+    ).join('');
 
     $('tiers').onclick = event => {
         const button = event.target.closest('.tier-btn');
@@ -828,13 +872,26 @@ function initIndexPage() {
         refresh();
     };
 
-    document.querySelectorAll('[data-go]').forEach(button => {
-        button.onclick = () => {
-            state.user = $('userName').value.trim();
-            saveState();
-            location.href = button.dataset.go;
-        };
-    });
+    /* -- Logged in: only the pages this role may open. Guests: log in / register. -- */
+    if (state.user) {
+        $('welcomeLine').textContent = t('okWelcome') + state.user;
+        $('roles').innerHTML = pages
+            .filter(([page]) => PAGE_ACCESS[page].includes(state.role))
+            .map(([page, href]) => `<button class="btn primary" data-go="${href}" data-i18n="${page}"></button>`)
+            .join('');
+    } else {
+        $('welcomeLine').textContent = t('loginRequired');
+        $('roles').innerHTML = `
+            <button class="btn primary" data-go="login.html" data-i18n="login"></button>
+            <button class="btn" data-go="login.html?mode=register" data-i18n="tabRegister"></button>`;
+    }
+
+    $('roles').onclick = event => {
+        const button = event.target.closest('[data-go]');
+        if (button) location.href = button.dataset.go;
+    };
+
+    if (location.search.includes('denied=1')) showToast(t('errAccess'), true);
 
     // Cursor spotlight on the hero
     const hero = document.querySelector('.hero');
@@ -1159,7 +1216,11 @@ function initStudentPage() {
 
 /* ---------- login.html ---------- */
 const ACCOUNTS_KEY = 'sjw:accounts';
-const DEMO_ACCOUNT = { email: 'demo@spjw.my', name: 'Cikgu Demo', password: 'demo1234' };
+const DEMO_ACCOUNTS = [
+    { email: 'admin@spjw.my',   name: 'Pn. Pentadbir', role: 'admin',   password: 'demo1234' },
+    { email: 'teacher@spjw.my', name: 'Cikgu Demo',    role: 'teacher', password: 'demo1234' },
+    { email: 'student@spjw.my', name: 'Pelajar Demo',  role: 'student', password: 'demo1234' },
+];
 
 /**
  * DEMO ONLY: accounts live in this browser's localStorage, so this is not real
@@ -1192,6 +1253,7 @@ function initLoginPage() {
         $('tabRegister').classList.toggle('active', isRegister);
         $('nameGroup').classList.toggle('hidden', !isRegister);
         $('confirmGroup').classList.toggle('hidden', !isRegister);
+        $('roleGroup').classList.toggle('hidden', !isRegister);
 
         $('formTitle').textContent = t(isRegister ? 'joinTitle' : 'welcome');
         $('formSubtitle').textContent = t(isRegister ? 'joinSub' : 'welcomeSub');
@@ -1203,14 +1265,15 @@ function initLoginPage() {
     }
 
     /** Save the session name, show a welcome message, then go to the launcher. */
-    function finishLogin(name, email) {
+    function finishLogin(name, email, role) {
         state.user = name;
         state.email = email;
+        state.role = role;
         saveState();
         renderNav();
         applyTranslations();
         showAlert(t('okWelcome') + name, 'success');
-        setTimeout(() => { location.href = 'index.html'; }, 700);
+        setTimeout(() => { location.href = ROLE_HOME[role]; }, 700);
     }
 
     async function handleSubmit(event) {
@@ -1235,30 +1298,34 @@ function initLoginPage() {
     async function register(email, password) {
         const name = $('fullName').value.trim();
 
-        if (!name) return showAlert(t('errFields'));
+        const role = $('role').value;
+
+        if (!name || !['teacher', 'student'].includes(role)) return showAlert(t('errFields'));   // admins are never self-registered
         if (password.length < 6) return showAlert(t('errShort'));
         if (password !== $('confirmPassword').value) return showAlert(t('errMismatch'));
 
-        const taken = email === DEMO_ACCOUNT.email || getAccounts().some(account => account.email === email);
+        const taken = DEMO_ACCOUNTS.some(demo => demo.email === email) || getAccounts().some(account => account.email === email);
         if (taken) return showAlert(t('errExists'));
 
-        const account = { email, name, hash: await hashPassword(password) };   // never store the plain password
+        const account = { email, name, role, hash: await hashPassword(password) };   // never store the plain password
         localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...getAccounts(), account]));
-        finishLogin(name, email);
+        finishLogin(name, email, role);
     }
 
     async function login(email, password) {
         let match = null;
 
-        if (email === DEMO_ACCOUNT.email && password === DEMO_ACCOUNT.password) {
-            match = DEMO_ACCOUNT;
+        const demo = DEMO_ACCOUNTS.find(account => account.email === email && account.password === password);
+
+        if (demo) {
+            match = demo;
         } else {
             const saved = getAccounts().find(account => account.email === email);
             if (saved && saved.hash === await hashPassword(password)) match = saved;
         }
 
         if (!match) return showAlert(t('errBad'));
-        finishLogin(match.name, email);
+        finishLogin(match.name, email, match.role);
     }
 
     /* -- Events -- */
@@ -1276,22 +1343,31 @@ function initLoginPage() {
     };
     $('authForm').onsubmit = handleSubmit;
 
+    $('role').innerHTML = buildOptions([['teacher', t('teacher')], ['student', t('student')]]);
     $('togglePassword').textContent = t('show');
-    setMode('login');
+    setMode(new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'login');
 }
 
 
 /* ---------- profile.html ---------- */
 function initProfilePage() {
     const save = () => {
-        state.user = $('profileInput').value.trim();
+        const name = $('profileInput').value.trim();
+
+        if (!name) return showToast(t('errFields'), true);
+
+        state.user = name;
         saveState();
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(
+            readJSON(ACCOUNTS_KEY, []).map(account => account.email === state.email ? { ...account, name } : account)
+        ));
         renderNav();                // refresh the name / avatar in the nav
         applyTranslations();
         showToast(t('saved'));
     };
 
     $('profileInput').value = state.user;
+    $('profileInfo').textContent = `${state.email} · ${t(state.role)}`;
     $('profileInput').onkeydown = event => { if (event.key === 'Enter') save(); };
     $('saveProfileBtn').onclick = save;
     $('profileLogoutBtn').onclick = showLogoutDialog;
@@ -1490,6 +1566,8 @@ const PAGES = {
 
 /** Apply the theme for the active tier / session, then build the page. */
 function boot() {
+    if (!enforceAccess()) return;
+
     const config = getConfig();
     const theme = state.tier === 'smk' ? config.key : state.tier;
     const switching = document.body.classList.contains('switching');
