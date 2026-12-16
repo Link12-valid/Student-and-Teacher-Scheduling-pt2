@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChronoGrid · Admin</title>
+    <title>Sistem Pengurusan Jadual Waktu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,68 +19,42 @@
     <!-- [BLADE: @section('content')] -->
     <main class="wrap">
 
-        <div id="adminTabs" class="seg"></div>
+        <!-- Context bar: week, Jumaat, session / stage / stream -->
+        <div id="context" class="context card"></div>
 
-        <!-- Tab 1: master timetable -->
-        <div id="tab-board" class="wrap" style="margin:0;padding:0;max-width:none">
+        <div class="admin-layout">
 
-            <!-- Context bar: week, Jumaat, session / stage / stream -->
-            <div id="context" class="context card"></div>
+            <!-- Unassigned subject blocks -->
+            <aside class="card">
+                <h3 data-i18n="avail"></h3>
+                <div id="sidebar"></div>
+            </aside>
 
-            <div class="admin-layout">
-
-                <!-- Unassigned subject blocks -->
-                <aside class="card">
-                    <h3 data-i18n="avail"></h3>
-                    <div id="sidebar"></div>
-                </aside>
-
-                <!-- Master timetable -->
-                <section class="card">
-                    <div id="printHeader" class="print-header"></div>
-
-                    <div class="toolbar">
-                        <h3 id="title"></h3>
-                        <span class="spacer"></span>
-                        <button class="btn" id="undoBtn" data-i18n="undo"></button>
-                        <button class="btn" id="autoBtn" data-i18n="auto"></button>
-                        <button class="btn" id="resetBtn" data-i18n="reset"></button>
-                        <button class="btn primary" id="printBtn" data-i18n="print"></button>
-                    </div>
-
-                    <div class="legend">
-                        <i class="ok"></i><span data-i18n="lg_ok"></span>
-                        <i class="bad"></i><span data-i18n="lg_bad"></span>
-                        <i class="locked"></i><span data-i18n="lg_lock"></span>
-                    </div>
-
-                    <div id="timetable" class="timetable"></div>
-                </section>
-            </div>
-
-            <!-- Guru Ganti board (schools) / Class replacement (university) -->
-            <section id="relief" class="card"></section>
-        </div>
-
-        <!-- Tab 2: teacher change requests -->
-        <section id="tab-requests" class="card" hidden>
-            <h3 data-i18n="req_title"></h3>
-            <div id="requestList"></div>
-        </section>
-
-        <!-- Tab 3: people and system settings -->
-        <div id="tab-people" class="wrap" style="margin:0;padding:0;max-width:none" hidden>
+            <!-- Master timetable -->
             <section class="card">
-                <h3 data-i18n="set_title"></h3>
-                <div id="settings"></div>
-            </section>
+                <div id="printHeader" class="print-header"></div>
 
-            <section class="card">
-                <h3 data-i18n="ppl_title"></h3>
-                <div id="addUser"></div>
-                <div id="userList"></div>
+                <div class="toolbar">
+                    <h3 id="title"></h3>
+                    <span class="spacer"></span>
+                    <button class="btn" id="undoBtn" data-i18n="undo"></button>
+                    <button class="btn" id="autoBtn" data-i18n="auto"></button>
+                    <button class="btn" id="resetBtn" data-i18n="reset"></button>
+                    <button class="btn primary" id="printBtn" data-i18n="print"></button>
+                </div>
+
+                <div class="legend">
+                    <i class="ok"></i><span data-i18n="lg_ok"></span>
+                    <i class="bad"></i><span data-i18n="lg_bad"></span>
+                    <i class="locked"></i><span data-i18n="lg_lock"></span>
+                </div>
+
+                <div id="timetable" class="timetable"></div>
             </section>
         </div>
+
+        <!-- Guru Ganti board (schools) / Class replacement (university) -->
+        <section id="relief" class="card"></section>
 
     </main>
 
